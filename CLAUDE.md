@@ -1,11 +1,11 @@
-# drone-capability
+# mission-capability
 
 Benchmarks that map drone algorithms and flight-computer hardware to mission capability. See [README.md](README.md) for the design, and [docs/benchmarks/](docs/benchmarks/) for the benchmark plans.
 
 ## Layout
 
 - `docs/benchmarks/`: benchmark plans. Figures go in `docs/benchmarks/img/`, as a light and a dark PNG embedded with a `<picture>` element.
-- `docs-site/`: the docs site, generated from `docs/` by [docs-kit](https://github.com/branes-ai/docs-kit) and published at <https://branes-ai.github.io/drone-capability/> on every merge to main. Edit `docs/`, never the generated content. A new document goes in the map, `docs/README.md`. The PR check (`.github/workflows/docs-site.yml`) fails on a broken relative link or anchor; check locally with `npm run build && npm run check` in `docs-site/` (Node 22). `scripts/html-figures.mjs` copies the `<picture>` images, which docs-kit doesn't handle.
+- `docs-site/`: the docs site, generated from `docs/` by [docs-kit](https://github.com/branes-ai/docs-kit) and published at <https://branes-ai.github.io/mission-capability/> on every merge to main. Edit `docs/`, never the generated content. A new document goes in the map, `docs/README.md`. The PR check (`.github/workflows/docs-site.yml`) fails on a broken relative link or anchor; check locally with `npm run build && npm run check` in `docs-site/` (Node 22). `scripts/html-figures.mjs` copies the `<picture>` images, which docs-kit doesn't handle.
 - `models/`: Python capability models. Run them from the repo root:
   - `python3 models/pen_and_paper.py`: reproduces the Bauersfeld & Scaramuzza Mavic 3 example
   - `python3 models/compute_scenarios.py`: prints the estimate tables in `docs/benchmarks/optimal-speed.md`
@@ -18,7 +18,7 @@ Benchmarks that map drone algorithms and flight-computer hardware to mission cap
 
   When a model changes, run the tests, rerun the three scripts, and update the plan's tables and figures to match.
 
-  Placeholder inputs and modelling pitfalls are tracked in [#8](https://github.com/branes-ai/drone-capability/issues/8). Check it before trusting a new estimator result. When a change replaces a placeholder or adds one, update #8 in the same PR.
+  Placeholder inputs and modelling pitfalls are tracked in [#8](https://github.com/branes-ai/mission-capability/issues/8). Check it before trusting a new estimator result. When a change replaces a placeholder or adds one, update #8 in the same PR.
 - `bench/`: Phase 2 measurement harness (stand-in L1 pipelines, power sampling, results to `compute.json`). Results go in `bench/results/<target>/`, weighed masses in `bench/data/mass/`.
   - `python3 bench/make_detector.py`: generates the stand-in detector in `bench/assets/` (needs torch; the ONNX files are gitignored, copy them to targets)
   - `python3 bench/run.py --pipeline racing --target <name> --power jetson`: one measurement run

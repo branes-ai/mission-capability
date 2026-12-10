@@ -388,7 +388,7 @@ The per-run tables, with per-stage timings, come from `python3 bench/summarize.p
 4. **DVFS is part of the target.** Under the default governor at 25 W, the Orin GPU sits at low clock at these loads: racing p99 is 13.5 ms against 7.0 ms pinned, and scouting misses 30 Hz alone (69 ms p99) but makes it under load, when the governor raises the clock. Pinning costs about 1.8 W at idle and 2 W under load. A target in `compute.json` must name its clock policy, as the target names here do.
 5. **The two boards' power numbers are not comparable yet.** The Jetson reads VDD_IN, the module input, which excludes the carrier board (5.3 W idle). The Ventuno's INA232 reads the 20 V board input, which includes the fan, the regulators and the peripherals (8.5 W idle). For the mission model, both need the same scope: the power the battery supplies to the whole compute stack, measured with an external logger at the pack.
 
-**Not yet in `compute.json`:** the masses aren't weighed (`bench/data/mass/TEMPLATE.json`), and the camera-to-flight-controller latency the harness doesn't see isn't measured (`--latency-extra-ms`). The pitfalls these runs found are recorded in [#8](https://github.com/branes-ai/drone-capability/issues/8).
+**Not yet in `compute.json`:** the masses aren't weighed (`bench/data/mass/TEMPLATE.json`), and the camera-to-flight-controller latency the harness doesn't see isn't measured (`--latency-extra-ms`). The pitfalls these runs found are recorded in [#8](https://github.com/branes-ai/mission-capability/issues/8).
 
 ### Phase 3: capability cards
 

@@ -1,8 +1,8 @@
 // The docs site's configuration: everything docs-kit does not default.
 // https://github.com/branes-ai/docs-kit
 export default {
-  repo: 'drone-capability',
-  title: 'Drone Capability',
+  repo: 'mission-capability',
+  title: 'Mission Capability',
   description: 'Benchmarks that map drone algorithms and flight-computer hardware to mission capability.',
   // The session logs are working records, not documentation.
   unpublished: ['sessions'],
@@ -14,7 +14,7 @@ export default {
   },
   // The C++ API reference, once the repo has public headers:
   // api: {
-  //   name: 'Drone Capability C++ API',
+  //   name: 'Mission Capability C++ API',
   //   brief: '…',
   //   input: ['sdk/include'],
   // },

@@ -3,11 +3,11 @@ name: Deploy Documentation
 # Builds the Starlight docs site (generated from docs/ by docs-kit, at the
 # version docs-site/package.json pins) and the Doxygen C++ API reference, if
 # the config has one, and publishes them to GitHub Pages at
-# https://branes-ai.github.io/drone-capability/. The steps are docs-kit's shared deploy
+# https://branes-ai.github.io/mission-capability/. The steps are docs-kit's shared deploy
 # workflow; this file keeps the triggers.
 #
 # One-time setup (repo admin): Pages' source must be GitHub Actions:
-#   gh api -X POST repos/branes-ai/drone-capability/pages -f build_type=workflow
+#   gh api -X POST repos/branes-ai/mission-capability/pages -f build_type=workflow
 # After that, every push to main touching docs/, docs-site/, the public headers
 # (the API reference, once the config has one), or this workflow redeploys.
 

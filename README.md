@@ -1,4 +1,4 @@
-# drone-capability
+# mission-capability
 
 A benchmark for drone mission capabilities. It measures how an algorithm and a flight computer turn into what a drone can actually do in a mission: how fast it can safely fly, how far it can go, and how many sensors it can fuse in real time.
 
@@ -47,7 +47,7 @@ The sister mission repos each push on a different capability:
 | [`interceptor-drone`](../interceptor-drone) | tracking latency, closing speed, and guidance-loop rate |
 | [`inspection-drone`](../inspection-drone) | precise station-keeping, multi-sensor fusion, and endurance near structures |
 
-`drone-capability` gives these missions a common, mission-neutral way to measure and classify the algorithms and hardware they share. Each mission can then state its requirements in the same units.
+`mission-capability` gives these missions a common, mission-neutral way to measure and classify the algorithms and hardware they share. Each mission can then state its requirements in the same units.
 
 ---
 
@@ -195,7 +195,7 @@ Workloads are grouped by the capability they drive. They are reference implement
 ### Planned repository layout
 
 ```text
-drone-capability/
+mission-capability/
   workloads/        reference algorithm implementations, grouped by capability (L0)
   pipelines/        capability pipelines with sensor-rate drivers and load generators (L1)
   missions/         closed-loop mission scenarios, built on anatomy (L2)
@@ -224,11 +224,11 @@ Cross-compilation presets for each target (for example `jetson-orin`, `qcom-aarc
 1. **Pick a capability and a mission profile.** For example: pose estimation for a 250 g scout drone with a 10 m sensing range.
 2. **Estimate first.** Run the analytic estimator across candidate algorithms and parts to narrow the design space without touching hardware:
    ```bash
-   drone-capability estimate --workload ekf-15 --targets orin-nx,qcs6490,atom-x7425e --profile scout-250g
+   mission-capability estimate --workload ekf-15 --targets orin-nx,qcs6490,atom-x7425e --profile scout-250g
    ```
 3. **Measure the shortlist.** Run L0 and L1 on the real hardware, with power measurement:
    ```bash
-   drone-capability measure --workload ekf-15 --level L1 --target orin-nx --power-mode 15W
+   mission-capability measure --workload ekf-15 --level L1 --target orin-nx --power-mode 15W
    ```
 4. **Read the capability card.** Compare speed, endurance, and fusion classes against your mission requirement.
 5. **Close the loop (optional).** Run the L2 mission scenario in simulation with the measured latency and power injected, and check that the predicted capability holds.
@@ -252,7 +252,7 @@ Cross-compilation presets for each target (for example `jetson-orin`, `qcom-aarc
  nano / racing / scout / isr / interceptor / inspection -drone     mission requirements
                          |
                          v
-                  drone-capability   <-- workloads, pipelines, capability models, reports
+                 mission-capability  <-- workloads, pipelines, capability models, reports
                    |      |      |
        anatomy (L2 sim)   |   embodied-schemas, characterize (hardware data and mapping)
                           |

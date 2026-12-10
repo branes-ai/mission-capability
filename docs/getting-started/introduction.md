@@ -1,13 +1,13 @@
 # Introduction
 
-`drone-capability` measures how an algorithm and a flight computer turn into what a drone can do on a mission: how fast it can safely fly, how far it can go, and what that costs in endurance. A designer can then pick the algorithm and the compute part from a mission requirement rather than from a datasheet. The [repository README](../../README.md) describes the full design. The sister mission repos (racing, scout, inspection, ISR, interceptor and nano drones) state their requirements in its units.
+`mission-capability` measures how an algorithm and a flight computer turn into what a drone can do on a mission: how fast it can safely fly, how far it can go, and what that costs in endurance. A designer can then pick the algorithm and the compute part from a mission requirement rather than from a datasheet. The [repository README](../../README.md) describes the full design. The sister mission repos (racing, scout, inspection, ISR, interceptor and nano drones) state their requirements in its units.
 
 ## What is here
 
 | Path | What it is |
 |---|---|
 | [`models/`](../../models/) | The capability models (Python, numpy and scipy). They reproduce the Bauersfeld & Scaramuzza energy-optimal-speed model, add compute power, mass and latency to it, and estimate each mission's capability for each compute option. |
-| [`models/data/`](../../models/data/) | The estimator's inputs: airframes, compute options (`compute.json`) and missions. Placeholders are tracked in [#8](https://github.com/branes-ai/drone-capability/issues/8). |
+| [`models/data/`](../../models/data/) | The estimator's inputs: airframes, compute options (`compute.json`) and missions. Placeholders are tracked in [#8](https://github.com/branes-ai/mission-capability/issues/8). |
 | [`bench/`](../../bench/) | The Phase 2 measurement harness. It runs stand-in L1 pipelines on a target at mission rate, under concurrent load, and records latency and power. |
 | [`bench/results/`](../../bench/results/) | The measurements, one folder per target, published on the [results page](../benchmarks/results.md) |
 | [`docs/benchmarks/`](../benchmarks/optimal-speed.md) | The benchmark plans and the [benchmarking workflow](../benchmarks/workflow.md) |
@@ -36,7 +36,7 @@ python3 bench/summarize.py --page      # regenerate the results page
 
 ## Where the work stands
 
-The optimal-speed plan runs in phases (tracked in [#4](https://github.com/branes-ai/drone-capability/issues/4)):
+The optimal-speed plan runs in phases (tracked in [#4](https://github.com/branes-ai/mission-capability/issues/4)):
 - **Phase 0, reproducing the paper:** done.
 - **Phase 1, adding compute to the model:** done.
 - **Phase 2, measuring the compute:** a Jetson Orin Nano Super and an Arduino Ventuno Q measured; masses still to be weighed.

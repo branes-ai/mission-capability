@@ -1,6 +1,6 @@
 # Documentation map
 
-These documents are published at <https://branes-ai.github.io/drone-capability/>. The site is generated from this folder on every merge to main: edit the documents here, never the site. [`index.mdx`](index.mdx) is the site's landing page, and this file is its documentation map.
+These documents are published at <https://branes-ai.github.io/mission-capability/>. The site is generated from this folder on every merge to main: edit the documents here, never the site. [`index.mdx`](index.mdx) is the site's landing page, and this file is its documentation map.
 
 | Folder | Contents |
 |---|---|
@@ -10,4 +10,4 @@ These documents are published at <https://branes-ai.github.io/drone-capability/>
 
 A plan (`plan/`) or an architecture decision (`adr/`) is published on the [architecture site](https://branes-ai.github.io/architecture/), alongside every other repo's plans and decisions and their status, rather than here. The benchmark plans in `benchmarks/` are this repo's own documents, and are published here.
 
-Placeholder inputs and modelling pitfalls are tracked in [#8](https://github.com/branes-ai/drone-capability/issues/8), and the optimal-speed plan in [#4](https://github.com/branes-ai/drone-capability/issues/4).
+Placeholder inputs and modelling pitfalls are tracked in [#8](https://github.com/branes-ai/mission-capability/issues/8), and the optimal-speed plan in [#4](https://github.com/branes-ai/mission-capability/issues/4).

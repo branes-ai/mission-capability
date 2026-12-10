@@ -117,7 +117,7 @@ class PowerBackends(unittest.TestCase):
 
 
 def result(pipeline, p99, mean_w, drop=0.0, t="2026-11-10T00:00:00Z"):
-    return {"schema": "drone-capability/bench-result/1", "target": "x", "pipeline": pipeline, "time_utc": t,
+    return {"schema": harness.RESULT_SCHEMA, "target": "x", "pipeline": pipeline, "time_utc": t,
             "rate_hz": 30.0, "drop_fraction": drop, "latency_s": {"p99": p99},
             "power": {"run": {"mean_w": mean_w}}}
 
@@ -156,13 +156,27 @@ class ToCompute(unittest.TestCase):
             got = to_compute.load_results([os.path.join(d, f) for f in ("0.json", "1.json")], "x")
             self.assertAlmostEqual(got["racing"]["latency_s"]["p99"], 0.02)
 
+    def test_reads_the_old_and_new_format_ids(self):
+        # Results from before the rename carry drone-capability's ID; both load,
+        # and any other ID is refused.
+        self.assertEqual(harness.RESULT_SCHEMA, "mission-capability/bench-result/1")
+        with tempfile.TemporaryDirectory() as d:
+            for i, schema in enumerate(("drone-capability/bench-result/1", harness.RESULT_SCHEMA)):
+                r = dict(result("racing" if i == 0 else "scout", 0.01, 9.0), schema=schema)
+                write(os.path.join(d, "%d.json" % i), json.dumps(r))
+            got = to_compute.load_results([os.path.join(d, f) for f in ("0.json", "1.json")], "x")
+            self.assertEqual(sorted(got), ["racing", "scout"])
+            write(os.path.join(d, "2.json"), json.dumps(dict(result("racing", 0.01, 9.0), schema="other/1")))
+            with self.assertRaises(ValueError):
+                to_compute.load_results([os.path.join(d, "2.json")], "x")
+
 
 class Summarize(unittest.TestCase):
 
     def test_table_has_one_row_per_target_pipeline_and_load(self):
         import summarize
         with tempfile.TemporaryDirectory() as d:
-            base = {"schema": "drone-capability/bench-result/1", "target": "x", "rate_hz": 30.0,
+            base = {"schema": harness.RESULT_SCHEMA, "target": "x", "rate_hz": 30.0,
                     "achieved_rate_hz": 30.0, "drop_fraction": 0.0,
                     "latency_s": {"p50": 0.01, "p99": 0.02},
                     "stages": [{"name": "a", "p50": 0.004}, {"name": "b", "p50": 0.006}],
@@ -176,6 +190,17 @@ class Summarize(unittest.TestCase):
             self.assertEqual(len(lines), 4)  # header, rule, alone, with background
             self.assertIn("b 6.0 ms", lines[2])
             self.assertIn("7.0", lines[2])
+
+    def test_loads_the_old_and_new_format_ids(self):
+        import summarize
+        with tempfile.TemporaryDirectory() as d:
+            for i, schema in enumerate(("drone-capability/bench-result/1", harness.RESULT_SCHEMA, "other/1")):
+                r = {"schema": schema, "target": "x", "pipeline": "p%d" % i, "time_utc": "2026-11-10T00:00:00Z",
+                     "load": {"background": [], "stress": False}}
+                write(os.path.join(d, "%d.json" % i), json.dumps(r))
+            self.assertEqual(sorted(k[1] for k in summarize.load([d])), ["p0", "p1"])
+        # The committed results all carry the old ID and still load.
+        self.assertTrue(summarize.all_results())
 
     def test_results_page_is_current(self):
         # docs/benchmarks/results.md is generated from bench/results/; a new
