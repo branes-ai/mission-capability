@@ -25,6 +25,8 @@ import json
 import os
 import sys
 
+from harness import RESULT_SCHEMAS
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 COMPUTE_JSON = os.path.join(os.path.dirname(HERE), "models", "data", "compute.json")
 
@@ -34,7 +36,7 @@ def load_results(paths, target):
     for p in paths:
         with open(p) as f:
             r = json.load(f)
-        if r.get("schema") != "drone-capability/bench-result/1":
+        if r.get("schema") not in RESULT_SCHEMAS:
             raise ValueError("%s: not a bench result" % p)
         if r["target"] != target:
             raise ValueError("%s: target %r, expected %r" % (p, r["target"], target))

@@ -157,7 +157,7 @@ def main(argv=None):
             p.join(timeout=5)
 
     result = {
-        "schema": "drone-capability/bench-result/1",
+        "schema": harness.RESULT_SCHEMA,
         "target": args.target, "pipeline": args.pipeline, "description": pipe.description,
         "pipeline_meta": pipe.meta,
         "time_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),

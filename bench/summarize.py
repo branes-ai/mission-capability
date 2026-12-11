@@ -17,6 +17,8 @@ import glob
 import json
 import os
 
+from harness import RESULT_SCHEMAS
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 RESULTS = os.path.join(HERE, "results")
 PAGE = os.path.join(os.path.dirname(HERE), "docs", "benchmarks", "results.md")
@@ -29,7 +31,7 @@ def load(paths):
         for f in files:
             with open(f) as fh:
                 r = json.load(fh)
-            if r.get("schema") != "drone-capability/bench-result/1":
+            if r.get("schema") not in RESULT_SCHEMAS:
                 continue
             load_name = "+bg" if r["load"]["background"] else ("+stress" if r["load"]["stress"] else "alone")
             key = (r["target"], r["pipeline"], load_name)

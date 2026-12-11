@@ -227,7 +227,7 @@ Then, in one PR:
 - the results, under `bench/results/<target>/`;
 - the regenerated results page;
 - the findings and the summary tables in the [plan's Phase 2 section](optimal-speed.md#phase-2-results-first-two-targets);
-- a new pitfall or placeholder, added to [#8](https://github.com/branes-ai/drone-capability/issues/8).
+- a new pitfall or placeholder, added to [#8](https://github.com/branes-ai/mission-capability/issues/8).
 
 The PR references the plan's issue (`Refs #4`). On merge, this site redeploys.
 
@@ -270,7 +270,7 @@ Each of these changed a number by 2× or more before it was found. The harness n
 | Thermal state | Short, cold runs understate latency and power | `--soak`. These runs used 60 s in open air; a sealed airframe needs longer, in its enclosure. |
 | `pkill -f bench/run.py` over SSH | Kills the SSH shell that runs it, whose own command line matches | Match with `pgrep -f "[b]ench/run.py"`, or kill by PID |
 
-The open items are tracked in [#8](https://github.com/branes-ai/drone-capability/issues/8), under "Phase 2 harness" and "Found on the first targets".
+The open items are tracked in [#8](https://github.com/branes-ai/mission-capability/issues/8), under "Phase 2 harness" and "Found on the first targets".
 
 ## The run of November 2026
 

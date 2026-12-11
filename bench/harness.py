@@ -18,6 +18,11 @@ dataclasses, no walrus, no perf_counter_ns.
 import math
 import time
 
+# The format ID every result file carries. Results written before the repo's
+# rename from drone-capability carry the old ID; readers accept both.
+RESULT_SCHEMA = "mission-capability/bench-result/1"
+RESULT_SCHEMAS = (RESULT_SCHEMA, "drone-capability/bench-result/1")
+
 
 class Stage(object):
     def __init__(self, name, fn):
