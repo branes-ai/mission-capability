@@ -1,0 +1,54 @@
+{
+  "_doc": "A component estimate of each flight computer's mass (models/board_mass.py), until the boards are weighed. mass = PCBs + SoC + memory + other components (other_fraction of SoC and memory) + heat sink. A PCB is its area times its laminate (thickness x fr4) plus its copper (layers x copper_um x coverage x copper); a package is its envelope volume times package; a heat sink is its envelope volume times fill times aluminium, plus its fan. Densities in g/cm3. Every dimension marked assumed in 'placeholders' is not published; they are listed in mission-capability#8.",
+  "density_g_cm3": {"fr4": 1.85, "copper": 8.96, "aluminium": 2.70, "package": 2.0},
+  "other_fraction": 0.15,
+  "hardware": {
+    "jetson-orin-nano-8gb": {
+      "label": "Jetson Orin Nano 8 GB, developer kit",
+      "boards": ["orin-nano-gpu", "orin-nano-gpu-maxclk"],
+      "pcbs": [
+        {"name": "module (P3767)", "role": "module", "mm": [69.6, 45.0], "thickness_mm": 1.2, "layers": 10, "copper_um": 25, "coverage": 0.5},
+        {"name": "developer kit carrier (P3768)", "role": "carrier", "mm": [100.0, 79.0], "thickness_mm": 1.6, "layers": 6, "copper_um": 35, "coverage": 0.5}
+      ],
+      "soc": {"name": "Orin (T234)", "mm": [30.0, 30.0], "height_mm": 2.3},
+      "memory": {"name": "LPDDR5, 8 GB, 128-bit", "count": 2, "mm": [12.4, 15.0], "height_mm": 1.0},
+      "heatsink": {"name": "developer kit heat sink and fan", "mm": [70.0, 45.0, 14.0], "fill": 0.35, "fan_g": 8.0},
+      "sources": [
+        "module 69.6 x 45 mm, 260-pin SO-DIMM: NVIDIA Jetson Orin module specifications",
+        "kit 100 x 79 x 21 mm including feet, carrier, module and thermal solution: NVIDIA developer blog",
+        "8 GB 128-bit LPDDR5: NVIDIA Jetson Orin module specifications"
+      ],
+      "placeholders": [
+        "soc: NVIDIA doesn't publish the T234 package body; 30 x 30 x 2.3 mm assumed",
+        "memory: package count and size not published; two x64 packages of 12.4 x 15 x 1.0 mm assumed",
+        "pcbs: thickness, layer count and copper assumed; the carrier is taken as the kit's 100 x 79 mm outline",
+        "heatsink: envelope, fill and fan assumed from the kit's 21 mm height"
+      ],
+      "checks": [
+        {"what": "the developer kit with its plastic base, weighed by JetsonHacks", "g": 176, "compare": "total"},
+        {"what": "the Orin NX module, the same 69.6 x 45 mm form factor, from NVIDIA", "g": 28, "compare": "module"}
+      ]
+    },
+    "ventuno-q": {
+      "label": "Arduino Ventuno Q",
+      "boards": ["ventuno-q-npu"],
+      "pcbs": [
+        {"name": "QCS8275 SoM", "role": "module", "mm": [57.5, 57.5], "thickness_mm": 1.2, "layers": 10, "copper_um": 25, "coverage": 0.5},
+        {"name": "Ventuno Q board", "role": "carrier", "mm": [160.0, 100.0], "thickness_mm": 1.6, "layers": 8, "copper_um": 35, "coverage": 0.5}
+      ],
+      "soc": {"name": "Dragonwing IQ8 (QCS8275), FCBGA1326+HS", "mm": [25.0, 25.0], "height_mm": 2.76},
+      "memory": {"name": "LPDDR5, 2 x 8 GB", "count": 2, "mm": [12.4, 15.0], "height_mm": 1.1},
+      "heatsink": {"name": "included SoM heat sink and fan", "mm": [50.0, 50.0, 15.0], "fill": 0.35, "fan_g": 10.0},
+      "sources": [
+        "board 160 x 100 mm, SoM footprint 57.5 x 57.5 mm, 2 x 8 GB LPDDR5: Arduino Ventuno Q (ABX00181) datasheet, 28/08/2026",
+        "QCS8275 FCBGA1326+HS, 25.0 x 25.0 mm body, 2.76 mm maximum height: Qualcomm QCS8275 device specification (80-73475-1)"
+      ],
+      "placeholders": [
+        "memory: package size not published; 12.4 x 15 x 1.1 mm assumed",
+        "pcbs: thickness, layer count and copper assumed",
+        "heatsink: the datasheet gives only its M2.5 mounting pattern; envelope, fill and fan assumed"
+      ],
+      "checks": []
+    }
+  }
+}

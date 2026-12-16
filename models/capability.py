@@ -42,6 +42,7 @@ import argparse
 import json
 from pathlib import Path
 
+import board_mass as bm
 import mission as ms
 import pipeline_records as pr
 
@@ -115,14 +116,23 @@ def stages(board, records):
     return got
 
 
+def estimated_mass(board, name, mass=None, est=None):
+    """The component estimate [kg] (board_mass.py) of a board not yet weighed, or None: once
+    weighed, mass_range_kg is a point and the weighing replaces the estimate."""
+    lo, hi = board["mass_range_kg"]
+    return bm.nominal_kg(name, mass, est) if lo < hi else None
+
+
 def boards(results=RESULTS, record=None, records=None):
     """Each board's ISR pipeline: baseline_w and latency_s from its Phase 2 results, the
     measured stages from the pipeline record, and power_w, their sum."""
     if records is None:
         records = pr.load(record or reference()["pipeline_record"])
-    out = {}
+    out, mass = {}, bm.load()
+    est = bm.estimates(mass)
     for name, b in ms.load("boards").items():
         b = dict(b, **board_inputs(b["target"], results))
+        b["mass_nominal_kg"] = estimated_mass(b, name, mass, est)
         b["stages"] = stages(b, records)
         b["power_w"] = sum(b["baseline_w"].values()) + b["stages"]["power_w"]
         out[name] = b
@@ -276,8 +286,10 @@ def page(ref, bs, cs):
         st, bl = board["stages"], board["baseline_w"]
         out.append(f"- **Power:** {board['power_w']:.2f} W: idle {bl['idle']:.2f} W, the stand-in pipelines "
                    f"{bl['stand_ins']:.2f} W, and the measured stages {st['power_w']:.2f} W. "
-                   f"**Latency:** {1e3 * board['latency_s']:.1f} ms p99. **Mass:** {1e3 * lo:.0f}–{1e3 * hi:.0f} g, "
-                   f"not weighed.")
+                   f"**Latency:** {1e3 * board['latency_s']:.1f} ms p99. **Mass:** {1e3 * lo:.0f}–{1e3 * hi:.0f} g"
+                   + (f", estimated {1e3 * board['mass_nominal_kg']:.0f} g ([estimate](board-mass.md))"
+                      if board.get("mass_nominal_kg") else "")
+                   + ", not weighed.")
         out.append(f"- **Measured stages,** on the {PLACEMENT.get(st['placement'], st['placement'])}: "
                    + ", ".join(f"{STAGE.get(k, k)} ({st['workloads'][k].upper()}) {st['stage_power_w'][k]:.3f} W"
                                for k in st["stages"])
@@ -299,7 +311,7 @@ def page(ref, bs, cs):
     out.append("""## Limits
 
 The inputs are placeholders, tracked in [#8](https://github.com/branes-ai/mission-capability/issues/8), and the cards in [#15](https://github.com/branes-ai/mission-capability/issues/15):
-- **The masses are ranges, not weighings.** On the nano airframe they decide the result.
+- **The masses are ranges, not weighings.** On the nano airframe they decide the result. The [component estimate](board-mass.md) gives each board a nominal mass inside its range, which undercounts the connectors.
 - **The power scopes differ:** the Jetson's is the module (VDD_IN), the Ventuno's the whole board. The Jetson's numbers leave out its carrier.
 - **The latency stops at the end of the last stage.** It excludes exposure, readout and transport to the flight controller.
 - **The stand-in pipelines measure compute cost, not perception quality,** and they stand in for the ISR front end, detection, mapping and control with a racing detector, a scouting map and an inspection controller.
