@@ -33,6 +33,7 @@ import mission as ms
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "bench" / "results"
 PAGE = ROOT / "docs" / "benchmarks" / "capability.md"
+PIPELINES = ("racing", "scout", "inspection")   # the full concurrent workload of a card
 MAX_DROP = 0.01          # as bench/to_compute.py: above it, a pipeline doesn't keep its rate
 METRICS = ("speed", "endurance", "distance")
 
@@ -47,19 +48,25 @@ def reference():
     return ref
 
 
-def board_inputs(target, results=RESULTS):
-    """Power [W] and latency [s] of a target running its three pipelines at once, from the
-    newest loaded result per pipeline, and the pipelines that don't keep their rate."""
+def board_inputs(target, results=RESULTS, pipelines=PIPELINES):
+    """Power [W] and latency [s] of a target running all its pipelines at once, from the
+    newest result per pipeline whose run had all the others in the background, and the
+    pipelines that don't keep their rate. A result with only some of the others running
+    is not the full workload, and is never used."""
     newest, results = {}, Path(results)
     for path in sorted((results / target).glob("*.json")):
         with open(path) as f:
             r = json.load(f)
-        if r.get("target") != target or not r["load"]["background"]:
+        if r.get("target") != target or r["pipeline"] not in pipelines:
+            continue
+        if set(r["load"]["background"]) | {r["pipeline"]} != set(pipelines):
             continue
         if r["pipeline"] not in newest or r["time_utc"] > newest[r["pipeline"]]["time_utc"]:
             newest[r["pipeline"]] = dict(r, _path=path.relative_to(results).as_posix())
-    if not newest:
-        raise ValueError(f"no loaded Phase 2 result for {target}")
+    missing = [p for p in pipelines if p not in newest]
+    if missing:
+        raise ValueError(f"{target}: no result with all {len(pipelines)} pipelines running for "
+                         f"{', '.join(missing)}")
     powers = [(r.get("power") or {}).get("run") for r in newest.values()]
     if any(p is None for p in powers):
         raise ValueError(f"{target}: a loaded result has no power reading")

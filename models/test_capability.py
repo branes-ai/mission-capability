@@ -18,6 +18,16 @@ def result(pipeline, background, p99, mean_w, drop=0.0, time="2026-11-10T00:00:0
             "power": {"run": {"mean_w": mean_w}}}
 
 
+def full(r, s, i, drop_s=0.0):
+    """One result per pipeline with the other two in the background; None leaves one out."""
+    out = []
+    for name, v in (("racing", r), ("scout", s), ("inspection", i)):
+        if v is not None:
+            others = [p for p in ("racing", "scout", "inspection") if p != name]
+            out.append(result(name, others, *v, drop=drop_s if name == "scout" else 0.0))
+    return out
+
+
 class BoardInputs(unittest.TestCase):
 
     def write(self, results):
@@ -30,23 +40,31 @@ class BoardInputs(unittest.TestCase):
         return d
 
     def test_a_board_is_its_three_pipelines_running_at_once(self):
-        d = self.write([result("a", [], 0.001, 1.0), result("a", ["b"], 0.02, 9.0),
-                        result("b", ["a"], 0.03, 8.0)])
+        d = self.write([result("racing", [], 0.001, 1.0)] + full(r=(0.02, 9.0), s=(0.03, 8.0), i=(0.01, 7.0)))
         got = cy.board_inputs("t", d)
         self.assertEqual((got["power_w"], got["latency_s"], got["not_kept"]), (9.0, 0.03, []))
 
     def test_a_pipeline_that_drops_frames_is_named_and_its_latency_left_out(self):
-        d = self.write([result("a", ["b"], 0.02, 9.0), result("b", ["a"], 0.5, 10.0, drop=0.4)])
+        d = self.write(full(r=(0.02, 9.0), s=(0.5, 10.0), i=(0.01, 7.0), drop_s=0.4))
         got = cy.board_inputs("t", d)
-        self.assertEqual((got["power_w"], got["latency_s"], got["not_kept"]), (10.0, 0.02, ["b"]))
+        self.assertEqual((got["power_w"], got["latency_s"], got["not_kept"]), (10.0, 0.02, ["scout"]))
 
-    def test_the_newest_result_of_a_pipeline_is_used(self):
-        d = self.write([result("a", ["b"], 0.02, 9.0), result("a", ["b"], 0.01, 7.0, time="2026-12-01T00:00:00Z")])
-        self.assertEqual(cy.board_inputs("t", d)["power_w"], 7.0)
+    def test_the_newest_full_load_result_of_a_pipeline_is_used(self):
+        newer = result("racing", ["scout", "inspection"], 0.01, 6.5, time="2026-12-01T00:00:00Z")
+        d = self.write(full(r=(0.02, 9.0), s=(0.03, 8.0), i=(0.01, 7.0)) + [newer])
+        self.assertEqual(cy.board_inputs("t", d)["power_w"], 8.0)
 
-    def test_a_board_without_loaded_results_is_refused(self):
-        with self.assertRaises(ValueError):
-            cy.board_inputs("t", self.write([result("a", [], 0.01, 5.0)]))
+    def test_a_partial_load_never_replaces_the_full_load(self):
+        partial = result("racing", ["scout"], 0.001, 1.0, time="2026-12-01T00:00:00Z")
+        d = self.write(full(r=(0.02, 9.0), s=(0.03, 8.0), i=(0.01, 7.0)) + [partial])
+        got = cy.board_inputs("t", d)
+        self.assertEqual((got["power_w"], got["latency_s"]), (9.0, 0.03))
+
+    def test_a_board_missing_a_pipeline_under_full_load_is_refused(self):
+        d = self.write([result("racing", [], 0.01, 5.0), result("scout", ["racing"], 0.02, 6.0)]
+                       + full(r=(0.02, 9.0), s=None, i=(0.01, 7.0)))
+        with self.assertRaisesRegex(ValueError, "for scout$"):
+            cy.board_inputs("t", d)
 
     def test_the_measured_boards_come_from_their_phase_2_results(self):
         bs = cy.boards()
