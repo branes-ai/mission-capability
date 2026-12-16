@@ -1,12 +1,12 @@
 # Introduction
 
-`mission-capability` measures how an algorithm and a flight computer turn into what a drone can do on a mission: how fast it can safely fly, how far it can go, and what that costs in endurance. A designer can then pick the algorithm and the compute part from a mission requirement rather than from a datasheet. The [repository README](../../README.md) describes the full design. The sister mission repos (racing, scout, inspection, ISR, interceptor and nano drones) state their requirements in its units.
+`mission-capability` measures how key computational operators and onboard computing systems translate into the operational capabilities of drones and humanoid robots: how fast they can safely move, how far they can go, and how long their mission can last. A designer can then pick the algorithm and the compute part based on mission requirements rather than a marketing datasheet of TOPS and TDP. The [repository README](../../README.md) describes the full design. The sister mission repos (racing, scout, inspection, ISR, interceptor and nano drones) state their requirements in their specific units.
 
 ## What is here
 
 | Path | What it is |
 |---|---|
-| [`models/`](../../models/) | The capability models (Python, numpy and scipy). They reproduce the Bauersfeld & Scaramuzza energy-optimal-speed model, add compute power, mass and latency to it, and estimate each mission's capability for each compute option. |
+| [`models/`](../../models/) | The capability models (Python, NumPy and SciPy). They reproduce the Bauersfeld & Scaramuzza energy-optimal-speed model, add compute power, mass and latency to it, and estimate each mission's capability for each compute option. |
 | [`models/data/`](../../models/data/) | The estimator's inputs: airframes, compute options (`compute.json`) and missions. Placeholders are tracked in [#8](https://github.com/branes-ai/mission-capability/issues/8). |
 | [`bench/`](../../bench/) | The Phase 2 measurement harness. It runs stand-in L1 pipelines on a target at mission rate, under concurrent load, and records latency and power. |
 | [`bench/results/`](../../bench/results/) | The measurements, one folder per target, published on the [results page](../benchmarks/results.md) |
