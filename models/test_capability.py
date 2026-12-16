@@ -12,21 +12,35 @@ import capability as cy
 import mission as ms
 
 
-def result(pipeline, background, p99, mean_w, drop=0.0, time="2026-11-10T00:00:00Z", rate=None):
+def result(pipeline, background, p99, mean_w, drop=0.0, time="2026-11-10T00:00:00Z", rate=None, idle_w=5.0):
     return {"target": "t", "pipeline": pipeline, "load": {"background": background, "stress": 0},
             "rate_hz": cy.PIPELINES[pipeline] if rate is None else rate,
             "time_utc": time, "drop_fraction": drop, "latency_s": {"n": 100, "p99": p99},
-            "power": {"run": {"mean_w": mean_w}}}
+            "power": {"idle": {"mean_w": idle_w}, "run": {"mean_w": mean_w}}}
 
 
-def full(r, s, i, drop_s=0.0):
-    """One result per pipeline with the other two in the background; None leaves one out."""
+def full(r, s, i, drop=None):
+    """One result per pipeline with the other two in the background; None leaves one out.
+    drop maps a pipeline to its drop fraction."""
     out = []
     for name, v in (("racing", r), ("scout", s), ("inspection", i)):
         if v is not None:
             others = [p for p in ("racing", "scout", "inspection") if p != name]
-            out.append(result(name, others, *v, drop=drop_s if name == "scout" else 0.0))
+            out.append(result(name, others, *v, drop=(drop or {}).get(name, 0.0)))
     return out
+
+
+def inputs(got):
+    return (got["baseline_w"]["idle"], got["baseline_w"]["stand_ins"], got["latency_s"])
+
+
+def record(hw, placement, picked_by, keeps, stages, power_w=None):
+    """A PipelineResult with the fields pipeline_records.stage_power reads."""
+    st = [{"key": k, "workload": wl, "power_w": w} for k, wl, w in stages]
+    return {"id": f"p/{hw}/composed/{placement}/{picked_by}", "pipeline_id": "p", "hardware_id": hw,
+            "placement": placement, "picked_by": picked_by, "keeps_rates": keeps,
+            "power_w": sum(w for _, _, w in stages) if power_w is None else power_w,
+            "stages": st, "not_measured": ["detect", "map", "control"]}
 
 
 class BoardInputs(unittest.TestCase):
@@ -40,39 +54,45 @@ class BoardInputs(unittest.TestCase):
             (d / "t" / f"{i}.json").write_text(json.dumps(r))
         return d
 
-    def test_a_board_is_its_three_pipelines_running_at_once(self):
-        d = self.write([result("racing", [], 0.001, 1.0)] + full(r=(0.02, 9.0), s=(0.03, 8.0), i=(0.01, 7.0)))
-        got = cy.board_inputs("t", d)
-        self.assertEqual((got["power_w"], got["latency_s"], got["not_kept"]), (9.0, 0.03, []))
+    def test_the_front_end_is_the_racing_run_and_the_latency_the_inspection_run(self):
+        d = self.write([result("racing", [], 0.001, 1.0)] + full(r=(0.02, 9.0), s=(0.05, 8.0), i=(0.03, 7.0)))
+        self.assertEqual(inputs(cy.board_inputs("t", d)), (5.0, 4.0, 0.03))
 
-    def test_a_pipeline_that_drops_frames_is_named_and_its_latency_left_out(self):
-        d = self.write(full(r=(0.02, 9.0), s=(0.5, 10.0), i=(0.01, 7.0), drop_s=0.4))
-        got = cy.board_inputs("t", d)
-        self.assertEqual((got["power_w"], got["latency_s"], got["not_kept"]), (10.0, 0.02, ["scout"]))
+    def test_scouting_may_drop_frames_but_racing_and_inspection_must_not(self):
+        d = self.write(full(r=(0.02, 9.0), s=(0.5, 10.0), i=(0.03, 7.0), drop={"scout": 0.4}))
+        self.assertEqual(inputs(cy.board_inputs("t", d)), (5.0, 4.0, 0.03))
+        for name in ("racing", "inspection"):
+            with self.subTest(name):
+                d = self.write(full(r=(0.02, 9.0), s=(0.05, 8.0), i=(0.03, 7.0), drop={name: 0.4}))
+                with self.assertRaisesRegex(ValueError, f"the {name} stand-in doesn't keep its rate"):
+                    cy.board_inputs("t", d)
 
     def test_the_newest_full_load_result_of_a_pipeline_is_used(self):
         newer = result("racing", ["scout", "inspection"], 0.01, 6.5, time="2026-12-01T00:00:00Z")
-        d = self.write(full(r=(0.02, 9.0), s=(0.03, 8.0), i=(0.01, 7.0)) + [newer])
-        self.assertEqual(cy.board_inputs("t", d)["power_w"], 8.0)
+        d = self.write(full(r=(0.02, 9.0), s=(0.05, 8.0), i=(0.03, 7.0)) + [newer])
+        self.assertEqual(inputs(cy.board_inputs("t", d)), (5.0, 1.5, 0.03))
 
     def test_a_partial_load_never_replaces_the_full_load(self):
         partial = result("racing", ["scout"], 0.001, 1.0, time="2026-12-01T00:00:00Z")
-        d = self.write(full(r=(0.02, 9.0), s=(0.03, 8.0), i=(0.01, 7.0)) + [partial])
-        got = cy.board_inputs("t", d)
-        self.assertEqual((got["power_w"], got["latency_s"]), (9.0, 0.03))
+        d = self.write(full(r=(0.02, 9.0), s=(0.05, 8.0), i=(0.03, 7.0)) + [partial])
+        self.assertEqual(inputs(cy.board_inputs("t", d)), (5.0, 4.0, 0.03))
 
     def test_a_run_at_another_rate_never_replaces_the_mission_rate(self):
-        slow = result("scout", ["racing", "inspection"], 0.001, 1.0, time="2026-12-01T00:00:00Z", rate=1.0)
-        d = self.write(full(r=(0.02, 9.0), s=(0.03, 8.0), i=(0.01, 7.0)) + [slow])
-        got = cy.board_inputs("t", d)
-        self.assertEqual((got["power_w"], got["latency_s"]), (9.0, 0.03))
+        slow = result("inspection", ["racing", "scout"], 0.001, 1.0, time="2026-12-01T00:00:00Z", rate=1.0)
+        d = self.write(full(r=(0.02, 9.0), s=(0.05, 8.0), i=(0.03, 7.0)) + [slow])
+        self.assertEqual(inputs(cy.board_inputs("t", d)), (5.0, 4.0, 0.03))
 
     def test_a_run_that_processed_no_frame_is_never_used(self):
-        empty = result("scout", ["racing", "inspection"], None, 1.0, drop=None, time="2026-12-01T00:00:00Z")
+        empty = result("inspection", ["racing", "scout"], None, 1.0, drop=None, time="2026-12-01T00:00:00Z")
         empty["latency_s"] = {"n": 0}
-        d = self.write(full(r=(0.02, 9.0), s=(0.03, 8.0), i=(0.01, 7.0)) + [empty])
-        got = cy.board_inputs("t", d)
-        self.assertEqual((got["power_w"], got["latency_s"], got["not_kept"]), (9.0, 0.03, []))
+        d = self.write(full(r=(0.02, 9.0), s=(0.05, 8.0), i=(0.03, 7.0)) + [empty])
+        self.assertEqual(inputs(cy.board_inputs("t", d)), (5.0, 4.0, 0.03))
+
+    def test_a_front_end_run_without_an_idle_reading_is_refused(self):
+        rs = full(r=(0.02, 9.0), s=(0.05, 8.0), i=(0.03, 7.0))
+        del rs[0]["power"]["idle"]
+        with self.assertRaisesRegex(ValueError, "no idle and run power"):
+            cy.board_inputs("t", self.write(rs))
 
     def test_the_mission_rates_are_the_bench_pipelines(self):
         for name, rate in cy.PIPELINES.items():
@@ -87,17 +107,57 @@ class BoardInputs(unittest.TestCase):
 
     def test_a_board_missing_a_pipeline_under_full_load_is_refused(self):
         d = self.write([result("racing", [], 0.01, 5.0), result("scout", ["racing"], 0.02, 6.0)]
-                       + full(r=(0.02, 9.0), s=None, i=(0.01, 7.0)))
+                       + full(r=(0.02, 9.0), s=None, i=(0.03, 7.0)))
         with self.assertRaisesRegex(ValueError, "for scout$"):
             cy.board_inputs("t", d)
 
-    def test_the_measured_boards_come_from_their_phase_2_results(self):
+
+class Stages(unittest.TestCase):
+
+    BOARD = {"label": "B", "hardware_id": "hw"}
+
+    def test_the_stages_are_the_least_power_placement_that_keeps_the_rates(self):
+        rs = [record("hw", "cpu", "energy", True, [("imu", "eskf", 0.1), ("vio", "msckf", 0.2)]),
+              record("hw", "device", "energy", False, [("imu", "eskf", 0.01), ("vio", "msckf", 0.02)]),
+              record("hw", "cpu", "latency", True, [("imu", "eskf", 0.05), ("vio", "msckf", 0.05)]),
+              record("other", "cpu", "energy", True, [("imu", "eskf", 0.001), ("vio", "msckf", 0.001)])]
+        got = cy.stages(self.BOARD, rs)
+        self.assertEqual((got["placement"], got["stage_power_w"], got["workloads"]),
+                         ("cpu", {"imu": 0.1, "vio": 0.2}, {"imu": "eskf", "vio": "msckf"}))
+        self.assertAlmostEqual(got["power_w"], 0.3)
+
+    def test_a_board_whose_stages_have_no_power_is_refused(self):
+        for rs, why in (([], "no pipeline record for hw"),
+                        ([record("hw", "cpu", "latency", True, [("imu", "eskf", 0.1)])], "no power reading"),
+                        ([record("hw", "cpu", "energy", False, [("imu", "eskf", 0.1)])], "keeps the measured")):
+            with self.subTest(why):
+                with self.assertRaisesRegex(ValueError, why):
+                    cy.stages(self.BOARD, rs)
+
+    def test_a_board_is_its_baseline_plus_its_measured_stages(self):
+        rs = [record(b["hardware_id"], "cpu", "energy", True, [("imu", "eskf", 0.25), ("vio", "msckf", 0.5)])
+              for b in ms.load("boards").values()]
+        for name, b in cy.boards(records=rs).items():
+            with self.subTest(name):
+                self.assertAlmostEqual(b["power_w"], sum(b["baseline_w"].values()) + 0.75)
+
+    def test_the_measured_boards_come_from_their_phase_2_results_and_the_record(self):
         bs = cy.boards()
-        self.assertEqual(bs["ventuno-q-npu"]["not_kept"], ["scout"])   # CPU stereo, 12 Hz of 30
-        for b in bs.values():
-            self.assertTrue(b["sources"])
-            lo, hi = b["mass_range_kg"]
-            self.assertLessEqual(lo, hi)     # equal once the board is weighed
+        for name, b in bs.items():
+            with self.subTest(name):
+                self.assertEqual(len(b["sources"]), 2)
+                self.assertEqual(b["stages"]["stages"], ["imu", "vio", "track"])
+                self.assertEqual(b["stages"]["placement"], "cpu")    # the accelerator misses the rates
+                self.assertGreater(b["stages"]["power_w"], 0.0)
+                lo, hi = b["mass_range_kg"]
+                self.assertLessEqual(lo, hi)     # equal once the board is weighed
+
+    def test_the_jetson_card_and_the_isr_mission_compose_the_same_power(self):
+        """Both are idle + the stand-in front end + the record's stages, on the same runs."""
+        jetson = cy.boards()["orin-nano-gpu"]
+        option = ms.load("compute")["jetson-orin-nano-isr"]
+        self.assertAlmostEqual(sum(jetson["baseline_w"].values()), sum(option["baseline_w"].values()), places=2)
+        self.assertAlmostEqual(jetson["latency_s"], option["latency_s"], places=3)
 
 
 class Cards(unittest.TestCase):

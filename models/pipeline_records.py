@@ -48,11 +48,13 @@ def stage_power(records, hardware_id):
       placement  cpu, device or best_per_stage, or None
       record     the record's id, or None
       stages     the stage keys measured, and not_measured the rest
+      stage_power_w  each measured stage's power above idle [W], by key
+      workloads  each measured stage's workload, by key
       reason     why power_w is None, else None
     """
     mine = [r for r in records if r["hardware_id"] == hardware_id]
     out = {"power_w": None, "placement": None, "record": None, "stages": [], "not_measured": [],
-           "reason": None}
+           "stage_power_w": {}, "workloads": {}, "reason": None}
     if not mine:
         out["reason"] = f"no pipeline record for {hardware_id}"
         return out
@@ -66,5 +68,7 @@ def stage_power(records, hardware_id):
         return out
     best = min(kept, key=lambda r: r["power_w"])
     out.update(power_w=best["power_w"], placement=best["placement"], record=best["id"],
-               stages=[s["key"] for s in best["stages"]], not_measured=list(best["not_measured"]))
+               stages=[s["key"] for s in best["stages"]], not_measured=list(best["not_measured"]),
+               stage_power_w={s["key"]: s.get("power_w") for s in best["stages"]},
+               workloads={s["key"]: s.get("workload") for s in best["stages"]})
     return out
