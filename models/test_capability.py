@@ -158,6 +158,9 @@ class Stages(unittest.TestCase):
         option = ms.load("compute")["jetson-orin-nano-isr"]
         self.assertAlmostEqual(sum(jetson["baseline_w"].values()), sum(option["baseline_w"].values()), places=2)
         self.assertAlmostEqual(jetson["latency_s"], option["latency_s"], places=3)
+        mission = ms.load("missions")["isr"]
+        total = option["p_compute"] + ms.measured_stages(option, mission)["power_w"]
+        self.assertAlmostEqual(jetson["power_w"], total, places=2)
 
 
 class Cards(unittest.TestCase):
