@@ -32,5 +32,13 @@
     "max_thrust_n": 120.5,
     "source": "mass, propeller, battery, and area from the paper's Table III (DJI Matrice 200)",
     "placeholders": ["max_thrust_n: thrust-to-weight 2.0 assumed"]
+  },
+  "isr-2kg": {
+    "description": "ISR class, 2 kg quadrotor sized to the README's example (about 300 W of flight power). isr-drone has no airframe of its own yet.",
+    "m": 2.0, "n_rotors": 4, "r": 0.127, "area_cm2": 400,
+    "n_series": 6, "capacity_ah": 10.0,
+    "max_thrust_n": 49.0,
+    "source": "mass and flight power from the README (Energy -> endurance and range); the 10-inch propeller gives 304 W of electrical hover power at 2 kg",
+    "placeholders": ["m: the README's 2 kg example, not an identified vehicle", "r: chosen so hover takes about 300 W, as the README states", "area_cm2: assumed", "battery: 6S 10 Ah assumed", "max_thrust_n: thrust-to-weight 2.5 assumed"]
   }
 }

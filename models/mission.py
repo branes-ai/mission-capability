@@ -20,6 +20,12 @@ Compute enters through power (v_energy, endurance, range), through mass (all
 limits, via hover power and thrust-to-weight), and through latency (v_stop,
 v_agility, v_track).
 
+A mission with a 'pipeline_record' adds the measured stages' power from
+embodied-ai-workloads' pipeline records (pipeline_records.py) to the compute
+option's baseline p_compute, for the option's 'hardware_id'. The mission is
+infeasible on a board whose stages cannot keep their rates, or have no power
+reading.
+
 v_track replaces the plan's original tracking limit for missions with latency
 compensation; see docs/benchmarks/optimal-speed.md, Phase 1 results.
 """
@@ -28,6 +34,7 @@ import json
 from pathlib import Path
 
 import pen_and_paper as pp
+import pipeline_records as pr
 import power_curve as pc
 
 DATA = Path(__file__).resolve().parent / "data"
@@ -52,12 +59,30 @@ def v_turn(accel, turn_radius):
     return (accel * turn_radius) ** 0.5
 
 
-def capability(airframe, compute, mission):
-    """Speeds, endurance, range, and the binding speed limit. Units: SI."""
+def measured_stages(compute, mission):
+    """The measured stages of the mission's pipeline record on the option's board, or None
+    when the mission names no record (pipeline_records.stage_power)."""
+    record = mission.get("pipeline_record")
+    if record is None:
+        return None
+    hw = compute.get("hardware_id")
+    if hw is None:
+        return {"power_w": None, "reason": "the compute option names no hardware_id"}
+    return pr.stage_power(pr.load(record), hw)
+
+
+def capability(airframe, compute, mission, with_stages=True):
+    """Speeds, endurance, range, and the binding speed limit. Units: SI.
+
+    with_stages=False leaves the measured stages' power out (the baseline alone), to
+    show what the stages cost."""
     m = airframe["m"] + compute["m_compute"]
     pipe = mission.get("pipeline")
     # Phase 2 measurements are per pipeline; fall back to the option's default.
     p_c = compute.get("p_compute_by_pipeline_w", {}).get(pipe, compute["p_compute"])
+    stages = measured_stages(compute, mission)
+    if with_stages and stages is not None and stages["power_w"] is not None:
+        p_c += stages["power_w"]
     s, cap = airframe["n_series"], airframe["capacity_ah"]
 
     curve = pc.PowerCurve(m, airframe["r"], airframe["n_rotors"], airframe["area_cm2"])
@@ -86,15 +111,20 @@ def capability(airframe, compute, mission):
     # Every mission profile here is autonomous and needs onboard perception.
     feasible = tau is not None
     binding = min(limits, key=limits.get)
+    why = "no onboard perception"
+    if feasible and stages is not None and stages["power_w"] is None:
+        feasible, why = False, stages["reason"]
     v_mission = limits[binding] if feasible else 0.0
     out = {
         "mass_kg": m, "thrust_to_weight": tw, "maneuver_accel": accel,
         "v_e": v_e, "v_r": v_r,
         "endurance_s": pc.flight_time(curve, v_e, s, cap, p_c),
         "range_m": pc.distance(curve, v_r, s, cap, p_c),
-        "limits": limits, "binding": binding if feasible else "no onboard perception",
-        "feasible": feasible, "v_mission": v_mission,
+        "limits": limits, "binding": binding if feasible else why,
+        "feasible": feasible, "v_mission": v_mission, "p_compute_w": p_c,
     }
+    if stages is not None:
+        out["measured_stages"] = stages
     if feasible:
         # What the mission actually gets at v_mission, rather than at the energy optimum.
         out["range_at_v_mission_m"] = pc.distance(curve, v_mission, s, cap, p_c)
@@ -143,6 +173,28 @@ def sensitivities(airframe, compute, mission):
             bumped[by] = {**compute[by], mission["pipeline"]: compute[by][mission["pipeline"]] + step}
         out[key] = mission_value(capability(airframe, bumped, mission), mission) - base
     return out
+
+
+def stage_cost(airframe, compute, mission):
+    """What the measured stages cost the mission: its value without their power minus its
+    value with it, or None when the mission names no pipeline record or is infeasible."""
+    cap = capability(airframe, compute, mission)
+    if "measured_stages" not in cap or not cap["feasible"]:
+        return None
+    base = capability(airframe, compute, mission, with_stages=False)
+    return mission_value(base, mission) - mission_value(cap, mission)
+
+
+def applicable(mission, compute):
+    """Whether the estimator pairs this mission with this compute option by default.
+
+    An option limited to some missions ('missions') pairs only with those; a mission
+    with a pipeline record pairs only with options that name their hardware_id, since
+    the record's stages are measured per board."""
+    only = compute.get("missions")
+    if only is not None and mission.get("name") not in only:
+        return False
+    return mission.get("pipeline_record") is None or compute.get("hardware_id") is not None
 
 
 def capability_by_name(mission_name, compute_name, airframe_name=None):

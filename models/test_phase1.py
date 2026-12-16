@@ -106,9 +106,13 @@ class Missions(unittest.TestCase):
             self.assertFalse(ms.capability_by_name(mission, "fc-only")["feasible"])
 
     def test_binding_limit_is_the_minimum(self):
-        for mission in ms.load("missions"):
-            for compute in ("efficient-companion", "orin-nx-15w", "agx-orin-40w"):
+        missions, computes = ms.load("missions"), ms.load("compute")
+        for mission in missions:
+            for compute in [c for c in computes if c != "fc-only"
+                            and ms.applicable(dict(missions[mission], name=mission), computes[c])]:
                 cap = ms.capability_by_name(mission, compute)
+                if not cap["feasible"]:   # a board whose measured stages have no power reading
+                    continue
                 self.assertEqual(cap["v_mission"], min(cap["limits"].values()))
                 self.assertEqual(cap["limits"][cap["binding"]], cap["v_mission"])
 
@@ -122,7 +126,9 @@ class Missions(unittest.TestCase):
         missions, computes, airframes = ms.load("missions"), ms.load("compute"), ms.load("airframes")
         for name, mission in missions.items():
             with self.subTest(name):
-                airframe, compute = airframes[mission["airframe"]], computes["orin-nx-15w"]
+                # The ISR mission flies only measured boards (ms.applicable).
+                option = "orin-nx-15w" if "pipeline_record" not in mission else "jetson-orin-nano-isr"
+                airframe, compute = airframes[mission["airframe"]], computes[option]
                 budget = ms.latency_budget(ms.capability(airframe, compute, mission), mission)
                 below = ms.capability(airframe, {**compute, "latency_s": 0.95 * budget}, mission)
                 above = ms.capability(airframe, {**compute, "latency_s": 1.05 * budget}, mission)

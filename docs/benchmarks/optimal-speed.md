@@ -390,6 +390,36 @@ The per-run tables, with per-stage timings, come from `python3 bench/summarize.p
 
 **Not yet in `compute.json`:** the masses aren't weighed (`bench/data/mass/TEMPLATE.json`), and the camera-to-flight-controller latency the harness doesn't see isn't measured (`--latency-extra-ms`). The pitfalls these runs found are recorded in [#8](https://github.com/branes-ai/mission-capability/issues/8).
 
+#### The ISR mission, with measured estimation and tracking stages
+
+[embodied-ai-workloads](https://github.com/branes-ai/embodied-ai-workloads) measures an ISR quadrotor's estimation and tracking stages on each board, at their loop rates:
+- IMU propagation and update: an ESKF at 200 Hz;
+- VIO: an MSCKF at 20 Hz;
+- multi-target tracking: 32 tracks at 20 Hz.
+
+It publishes them as embodied-ai-schemas pipeline records. A copy is in [`models/data/pipelines/`](../../models/data/pipelines/README.md), with the commit it came from.
+
+The `isr` mission (`missions.json`) names that record. For each board, the model adds the stages' power above idle to the board's baseline:
+- **The stages' power** is from the placement of least power that keeps every stage's rate. On every board that is all three stages on the CPU, since no GPU placement keeps the IMU's 200 Hz.
+- **The baseline** (`p_compute`) is the measured idle, plus a stand-in for the stages the record doesn't measure: image capture, the front end and detection. The stand-in is the bench's heavier racing run above idle on the board's accelerator.
+- **The ISR options** (`*-isr` in `compute.json`) pair only with the `isr` mission, and the `isr` mission only with options that name a board. Their masses and latencies are placeholders.
+
+The airframe, `isr-2kg`, is a placeholder sized to this README's example of about 300 W of flight power. isr-drone has no vehicle yet.
+
+From `python3 models/estimate.py --mission isr`:
+
+| Board | Compute power | Measured stages | Time on station | Stages cost | Per +1 W | Per +100 g |
+|---|---|---|---|---|---|---|
+| Jetson Orin Nano | 9.41 W | 0.13 W (CPU) | 41.9 min | 0.02 min | −0.14 min | −2.76 min |
+| Ventuno Q | 13.31 W | 0.27 W (CPU) | 43.7 min | 0.04 min | −0.15 min | −2.94 min |
+| IQ-8275 EVK | — | no power reading | not scored | — | — | — |
+
+**What it says:**
+
+1. **Estimation and tracking are not where an ISR drone's compute energy goes.** They take 1–2% of the compute power, and about 0.05% of the time on station.
+2. **The rest of the compute power costs little either.** At 300 W of flight power, a watt of compute costs about 0.15 min. The board's mass costs about 20 times as much per 100 g. The Ventuno's lead comes from its placeholder mass, not its power.
+3. **These are placeholders until the boards are weighed.** That needs the scale of the bench's mass records, and the same power scope on both boards (point 5 above: the Jetson's number is the module, the Ventuno's the whole board).
+
 ### Phase 3: capability cards
 
 Combine Phase 1 and Phase 2 into a capability card for each (form factor, compute option). Each card shows the binding constraint and how much mission capability moves per watt, per gram, and per millisecond.

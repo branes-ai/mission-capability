@@ -22,9 +22,12 @@ def card(mission_name, compute_name, mission, airframe, compute):
     cap = ms.capability(airframe, compute, mission)
     budget = ms.latency_budget(cap, mission) if cap["feasible"] else None
     sens = ms.sensitivities(airframe, compute, mission) if cap["feasible"] else {}
-    return {"mission": mission_name, "compute": compute_name, "airframe": mission["airframe"],
-            "objective": mission["objective"], **cap, "mission_value": ms.mission_value(cap, mission),
-            "latency_budget_s": budget, "sensitivity": sens}
+    out = {"mission": mission_name, "compute": compute_name, "airframe": mission["airframe"],
+           "objective": mission["objective"], **cap, "mission_value": ms.mission_value(cap, mission),
+           "latency_budget_s": budget, "sensitivity": sens}
+    if "measured_stages" in cap:
+        out["stage_cost"] = ms.stage_cost(airframe, compute, mission)
+    return out
 
 
 def print_cards(cards):
@@ -46,6 +49,11 @@ def print_cards(cards):
             print(f"  {c['compute']:20s} {c['thrust_to_weight']:5.2f} {c['v_mission']:7.1f}  "
                   f"  {c['binding']:10s} {c['mission_value'] * scale:13.1f} {budget:>15s}"
                   f" {fmt('per_watt'):>9s} {fmt('per_100g'):>10s} {fmt('per_10ms'):>10s}")
+            st = c.get("measured_stages")
+            if st:
+                print(f"  {'':20s} measured stages ({', '.join(st['stages'])}, {st['placement']}): "
+                      f"{st['power_w']:.2f} W of {c['p_compute_w']:.2f} W compute, "
+                      f"costing {c['stage_cost'] * scale:.2f} {unit}")
 
 
 def main(argv=None):
@@ -67,10 +75,11 @@ def main(argv=None):
 
     cards = []
     for mname in args.mission or missions:
-        mission = dict(missions[mname])
+        mission = dict(missions[mname], name=mname)
         if args.airframe:
             mission["airframe"] = args.airframe
-        for cname in args.compute or computes:
+        # Named options always run; by default, only the pairs that apply (ms.applicable).
+        for cname in args.compute or [c for c in computes if ms.applicable(mission, computes[c])]:
             compute = dict(computes[cname])
             if args.latency_ms is not None and compute["latency_s"] is not None:
                 compute["latency_s"] = args.latency_ms / 1000
