@@ -1,5 +1,13 @@
 {
   "_doc": "Reference airframes for the Phase 1 estimator. Mass excludes the companion computer; compute options add their own mass. Fields marked in 'placeholders' are assumptions, not measurements; replace them with each mission repo's identified values. max_thrust_n is the total thrust of all rotors.",
+  "nano-0.25kg": {
+    "description": "Nano class, under 250 g with its battery (sub-250 g camera-drone size), a reference airframe for the capability cards (models/capability.py). nano-drone has no airframe of its own yet.",
+    "m": 0.249, "n_rotors": 4, "r": 0.076, "area_cm2": 120,
+    "n_series": 2, "capacity_ah": 2.45,
+    "max_thrust_n": 6.1,
+    "source": "mass, 6-inch propellers and a 2S 2.45 Ah battery of a sub-250 g camera drone",
+    "placeholders": ["m, r, battery: a sub-250 g camera-drone class, not an identified vehicle", "area_cm2: assumed", "max_thrust_n: thrust-to-weight 2.5 assumed", "the model gives 52 min with no compute, above the 34-38 min such drones are specified for: absolute nano endurance is optimistic, shares less so"]
+  },
   "rp1": {
     "description": "racing-drone's RP-1, an A2RL-class 5-inch racing quadrotor (racing-drone/vehicles/rp1.yaml). Also used for interception until interceptor-drone has its own vehicle.",
     "m": 0.966, "n_rotors": 4, "r": 0.0635, "area_cm2": 200,

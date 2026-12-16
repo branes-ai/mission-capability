@@ -1,4 +1,4 @@
-"""Render the figures in docs/benchmarks/optimal-speed.md.
+"""Render the figures in docs/benchmarks/optimal-speed.md and capability.md.
 
 Writes a light and a dark PNG for each figure to docs/benchmarks/img/.
 The markdown embeds both with a <picture> element, so GitHub shows the one
@@ -15,6 +15,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+import capability as cy
 import mission as ms
 import power_curve as pc
 from compute_scenarios import AIRFRAMES, with_mass
@@ -196,12 +197,84 @@ def latency_budget_figure(t):
     return fig
 
 
+CY_UNITS = {"speed": (1.0, "Speed  [m/s]"), "endurance": (1 / 60, "Endurance  [min]"),
+            "distance": (1e-3, "Distance  [km]")}
+
+
+def capability_boards_figure(t, data=None):
+    """Each board's speed, endurance and distance on one reference airframe, as a band over its mass."""
+    ref, bs, cs = data or cy.cards()
+    af = next(a for a in ref["airframes"] if a["class"] == ref["compare_on"])
+    names = list(bs)
+    fig, axes = plt.subplots(1, 3, figsize=(11, 0.55 * len(names) + 2.0), sharey=True)
+    for ax, k in zip(axes, cy.METRICS):
+        scale, label = CY_UNITS[k]
+        for i, (b, color) in enumerate(zip(names, t["series"])):
+            c = cs[(b, af["class"])]
+            lo, hi = sorted((c["high_mass"][k] * scale, c["low_mass"][k] * scale))
+            ax.plot([lo, hi], [i, i], color=color, linewidth=9, solid_capstyle="round")
+            ax.annotate(f"{lo:.1f}–{hi:.1f}", (lo, i), xytext=(-9, 0), textcoords="offset points",
+                        ha="right", va="center", fontsize=9, color=t["ink2"])
+        base = cs[(names[0], af["class"])]["no_compute"][k] * scale
+        ax.axvline(base, color=t["muted"], linewidth=1.2, linestyle=(0, (4, 3)))
+        ax.annotate(f"no compute {base:.1f}", (base, len(names) - 0.4), xytext=(-4, 0), textcoords="offset points",
+                    ha="right", va="center", fontsize=9, color=t["ink2"])
+        lo_all = min(min(cs[(b, af["class"])]["high_mass"][k], cs[(b, af["class"])]["low_mass"][k]) for b in names) * scale
+        ax.set_xlim(lo_all - 0.6 * (base - lo_all) - 0.5, base + 0.15 * (base - lo_all) + 0.3)
+        ax.set_xlabel(label)
+        ax.set_ylim(-0.6, len(names) - 0.1)
+        ax.grid(False, axis="y")
+    axes[0].set_yticks(range(len(names)))
+    axes[0].set_yticklabels([bs[b]["label"] for b in names])
+    axes[0].invert_yaxis()
+    style(fig, axes, t)
+    for ax in axes:
+        ax.grid(False, axis="y")
+    fig.suptitle(f"{af['label']} reference airframe: each bar spans the board's plausible mass",
+                 x=0.01, ha="left", fontsize=11, color=t["ink"])
+    fig.tight_layout()
+    return fig
+
+
+def capability_share_figure(t, data=None):
+    """The share of each metric a board costs on each reference airframe, as a range over its mass."""
+    ref, bs, cs = data or cy.cards()
+    afs, names = ref["airframes"], list(bs)
+    width = 0.22
+    fig, axes = plt.subplots(1, 3, figsize=(12, 4.4))
+    for ax, k in zip(axes, cy.METRICS):
+        for j, (b, color) in enumerate(zip(names, t["series"])):
+            dx = (j - (len(names) - 1) / 2) * width
+            for i, a in enumerate(afs):
+                c = cs[(b, a["class"])]
+                lo, hi = sorted((100 * c["low_mass"]["share"][k], 100 * c["high_mass"]["share"][k]))
+                ax.plot([i + dx, i + dx], [lo, hi], color=color, linewidth=7, solid_capstyle="round",
+                        label=bs[b]["label"] if i == 0 else None)
+        ax.set_xticks(range(len(afs)))
+        ax.set_xticklabels([a["label"].replace(", ", "\n") for a in afs])
+        ax.set_xlim(-0.6, len(afs) - 0.4)
+        ax.set_ylim(0, None)
+        ax.set_title(f"{k.capitalize()} lost to compute", loc="left", fontsize=10, color=t["ink"])
+        ax.grid(False, axis="x")
+    axes[0].set_ylabel("Share of the no-compute value  [%]")
+    legend(axes[-1], t, loc="upper right")
+    style(fig, axes, t)
+    for ax in axes:
+        ax.grid(False, axis="x")
+    fig.suptitle("Each bar spans the board's plausible mass: the top is its high mass, the bottom its low mass",
+                 x=0.01, ha="left", fontsize=11, color=t["ink"])
+    fig.tight_layout()
+    return fig
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     plt.rcParams["font.family"] = "DejaVu Sans"
     for mode, t in THEMES.items():
         for name, make in (("endurance-cost", endurance_figure), ("speed-limits", speed_figure),
-                           ("range-shift", range_shift_figure), ("latency-budget", latency_budget_figure)):
+                           ("range-shift", range_shift_figure), ("latency-budget", latency_budget_figure),
+                           ("capability-boards", capability_boards_figure),
+                           ("capability-share", capability_share_figure)):
             fig = make(t)
             path = OUT / f"{name}-{mode}.png"
             fig.savefig(path, dpi=160, facecolor=t["surface"])

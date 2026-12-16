@@ -13,6 +13,7 @@ Benchmarks that map drone algorithms and flight-computer hardware to mission cap
 
   - `python3 models/estimate.py`: Phase 1 mission-capability estimator; inputs are in `models/data/` (airframes, compute options, missions)
   - `python3 -m unittest discover -s models`: regression tests (Phase 0 paper reproduction, Phase 1 model)
+  - `python3 models/capability.py --page`: rewrites `docs/benchmarks/capability.md`, the capability cards (boards in `models/data/boards.json`, reference airframes and profile in `models/data/reference.json`); the model tests fail when it is stale. Rerun it, and `models/plot_figures.py`, when a board's results, mass or the model change
   - `models/pipeline_records.py`: reads embodied-ai-workloads' pipeline records (copies in `models/data/pipelines/`, with their source commit); the `isr` mission adds the measured stages' power to each `*-isr` board's baseline. How to update a copy: `models/data/pipelines/README.md`
 
   The models need numpy and scipy; the figures also need matplotlib.
