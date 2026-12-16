@@ -1,5 +1,5 @@
 {
-  "_doc": "Compute options for the Phase 1 estimator: electrical power p_compute [W], mass added over a flight-controller-only build m_compute [kg], and end-to-end p99 latency of the mission's perception-to-actuation pipeline latency_s [s]. All values are ILLUSTRATIVE until Phase 2 measures them. latency_s = null means the option runs no onboard perception, so missions that need it are infeasible.",
+  "_doc": "Compute options for the Phase 1 estimator: electrical power p_compute [W], mass added over a flight-controller-only build m_compute [kg], and end-to-end p99 latency of the mission's perception-to-actuation pipeline latency_s [s]. All values are ILLUSTRATIVE until Phase 2 measures them. latency_s = null means the option runs no onboard perception, so missions that need it are infeasible. An option with a hardware_id is a measured board: a mission with a pipeline_record adds the record's measured stages on that board (models/pipeline_records.py) to p_compute, which is then the baseline (idle plus the stages the record does not measure, itemized in baseline_w). missions limits the missions the estimator pairs the option with by default.",
   "fc-only": {
     "description": "Flight-controller MCU only (STM32H7 class), no companion computer",
     "p_compute": 0.5, "m_compute": 0.0, "latency_s": null
@@ -15,5 +15,29 @@
   "agx-orin-40w": {
     "description": "NVIDIA Jetson AGX Orin, 40 W mode, with carrier and cooling",
     "p_compute": 40.0, "m_compute": 0.35, "latency_s": 0.020
+  },
+  "jetson-orin-nano-isr": {
+    "description": "NVIDIA Jetson Orin Nano 8 GB, for the ISR mission: baseline plus the measured ISR stages from embodied-ai-workloads",
+    "hardware_id": "nvidia_jetson_orin_nano_8gb", "missions": ["isr"],
+    "p_compute": 9.28, "m_compute": 0.12, "latency_s": 0.036,
+    "baseline_w": {"idle": 5.28, "front_end_and_detection": 4.00},
+    "source": "idle: the median idle of embodied-ai-workloads' Jetson results (INA3221 VDD_IN, module scope; the bench's orin-nano-super-25w idle agrees at 5.3 W). The ISR stages' power comes from models/data/pipelines/isr_quadrotor.json, on the same rail.",
+    "placeholders": ["front_end_and_detection: the bench's heavier racing run on orin-nano-super-25w-gpu above idle (4.00 W), a stand-in for the ISR front end and detector; it also holds the racing estimator and MPC, so it overlaps the measured IMU stage slightly", "m_compute: the orin-nx-15w class value, not weighed", "latency_s: the bench's heavier inspection p99 on orin-nano-super-25w-gpu, without the camera-to-FC latency"]
+  },
+  "ventuno-q-isr": {
+    "description": "Arduino Ventuno Q (QCS8300 class), for the ISR mission: baseline plus the measured ISR stages from embodied-ai-workloads",
+    "hardware_id": "arduino_ventuno_q", "missions": ["isr"],
+    "p_compute": 13.04, "m_compute": 0.04, "latency_s": 0.023,
+    "baseline_w": {"idle": 8.41, "front_end_and_detection": 4.63},
+    "source": "idle: the median idle of embodied-ai-workloads' Ventuno Q results (INA232, board scope; the bench's ventuno-q idle agrees at 8.4 to 8.7 W). The ISR stages' power comes from models/data/pipelines/isr_quadrotor.json, on the same monitor.",
+    "placeholders": ["front_end_and_detection: the bench's heavier racing run on ventuno-q-npu above idle (4.63 W), a stand-in for the ISR front end and detector; it overlaps the measured IMU stage slightly", "m_compute: the efficient-companion class value, not weighed", "latency_s: the bench's heavier inspection p99 on ventuno-q-npu, without the camera-to-FC latency"]
+  },
+  "iq8275-evk-isr": {
+    "description": "Qualcomm IQ-8275 EVK, for the ISR mission. Its ISR stages have no power reading (no monitor), so the mission is not scored on it",
+    "hardware_id": "qualcomm_iq8275_evk", "missions": ["isr"],
+    "p_compute": 13.04, "m_compute": 0.30, "latency_s": 0.023,
+    "baseline_w": {"idle": 8.41, "front_end_and_detection": 4.63},
+    "source": "none measured: the EVK has no power monitor.",
+    "placeholders": ["baseline_w: the Ventuno Q's, the nearest measured board (Adreno 623 on both)", "m_compute: a development kit, not weighed", "latency_s: the Ventuno Q's placeholder"]
   }
 }

@@ -1,5 +1,5 @@
 {
-  "_doc": "Mission profiles for the Phase 1 estimator. objective picks the energy speed limit: 'range' uses v_r, 'endurance' uses v_e, 'speed' sets no energy limit. sensing_range_m enables the stopping limit v_stop (null: the course is known, no stopping limit). turn_radius_m is the tightest turn the mission must follow; it sets the turn limit v_turn = sqrt(a * R) and the latency agility limit v_agility = phase_budget * R / tau. corridor_m with uncompensated_latency = true adds the worst-case tracking limit v_track = e / tau, which assumes the stack does not predict its own motion over the latency; it is off by default, because an estimator with IMU propagation predicts over the latency. maneuver_fraction scales the full-thrust horizontal acceleration available for braking and turning. pipeline names the Phase 2 L1 pipeline (bench/pipelines/) whose measured latency and power apply to the mission, when the compute option has per-pipeline values. All values are ILLUSTRATIVE; each mission repo should own its profile.",
+  "_doc": "Mission profiles for the Phase 1 estimator. objective picks the energy speed limit: 'range' uses v_r, 'endurance' uses v_e, 'speed' sets no energy limit. sensing_range_m enables the stopping limit v_stop (null: the course is known, no stopping limit). turn_radius_m is the tightest turn the mission must follow; it sets the turn limit v_turn = sqrt(a * R) and the latency agility limit v_agility = phase_budget * R / tau. corridor_m with uncompensated_latency = true adds the worst-case tracking limit v_track = e / tau, which assumes the stack does not predict its own motion over the latency; it is off by default, because an estimator with IMU propagation predicts over the latency. maneuver_fraction scales the full-thrust horizontal acceleration available for braking and turning. pipeline names the Phase 2 L1 pipeline (bench/pipelines/) whose measured latency and power apply to the mission, when the compute option has per-pipeline values. pipeline_record names an embodied-ai-workloads pipeline record (models/data/pipelines/) whose measured stages' power is added to each board's baseline; such a mission pairs only with compute options that name a hardware_id. All values are ILLUSTRATIVE; each mission repo should own its profile.",
   "racing": {
     "pipeline": "racing",
     "description": "Fly a known gate course as fast as possible",
@@ -42,5 +42,17 @@
     "corridor_m": 0.5,
     "uncompensated_latency": false,
     "maneuver_fraction": 0.7
+  },
+  "isr": {
+    "pipeline": "isr",
+    "pipeline_record": "isr_quadrotor",
+    "description": "Hold station over an area with sustained perception and tracking, maximizing time on station (isr-drone)",
+    "airframe": "isr-2kg",
+    "objective": "endurance",
+    "sensing_range_m": 30.0,
+    "turn_radius_m": 20.0,
+    "corridor_m": 2.0,
+    "uncompensated_latency": false,
+    "maneuver_fraction": 0.5
   }
 }

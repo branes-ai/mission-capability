@@ -166,7 +166,9 @@ def latency_budget_figure(t):
     compute = computes["orin-nx-15w"]
     tau = np.logspace(np.log10(0.01), np.log10(2.0), 120)
     fig, ax = plt.subplots(figsize=(10, 4.4))
-    for (name, mission), color in zip(missions.items(), t["series"]):
+    # A mission that flies only measured boards (a pipeline record) has no Orin NX class curve.
+    shown = {n: m for n, m in missions.items() if ms.applicable(dict(m, name=n), compute)}
+    for (name, mission), color in zip(shown.items(), t["series"]):
         af = airframes[mission["airframe"]]
         v = [ms.capability(af, {**compute, "latency_s": x}, mission)["v_mission"] for x in tau]
         budget = ms.latency_budget(ms.capability(af, compute, mission), mission)
