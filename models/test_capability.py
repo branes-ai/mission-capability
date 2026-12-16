@@ -15,7 +15,7 @@ import mission as ms
 def result(pipeline, background, p99, mean_w, drop=0.0, time="2026-11-10T00:00:00Z", rate=None):
     return {"target": "t", "pipeline": pipeline, "load": {"background": background, "stress": 0},
             "rate_hz": cy.PIPELINES[pipeline] if rate is None else rate,
-            "time_utc": time, "drop_fraction": drop, "latency_s": {"p99": p99},
+            "time_utc": time, "drop_fraction": drop, "latency_s": {"n": 100, "p99": p99},
             "power": {"run": {"mean_w": mean_w}}}
 
 
@@ -66,6 +66,13 @@ class BoardInputs(unittest.TestCase):
         d = self.write(full(r=(0.02, 9.0), s=(0.03, 8.0), i=(0.01, 7.0)) + [slow])
         got = cy.board_inputs("t", d)
         self.assertEqual((got["power_w"], got["latency_s"]), (9.0, 0.03))
+
+    def test_a_run_that_processed_no_frame_is_never_used(self):
+        empty = result("scout", ["racing", "inspection"], None, 1.0, drop=None, time="2026-12-01T00:00:00Z")
+        empty["latency_s"] = {"n": 0}
+        d = self.write(full(r=(0.02, 9.0), s=(0.03, 8.0), i=(0.01, 7.0)) + [empty])
+        got = cy.board_inputs("t", d)
+        self.assertEqual((got["power_w"], got["latency_s"], got["not_kept"]), (9.0, 0.03, []))
 
     def test_the_mission_rates_are_the_bench_pipelines(self):
         for name, rate in cy.PIPELINES.items():

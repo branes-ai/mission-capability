@@ -55,7 +55,7 @@ def board_inputs(target, results=RESULTS, pipelines=PIPELINES):
     newest result per pipeline whose run had all the others in the background, at its
     mission rate, and the pipelines that don't keep their rate. A result with only some of
     the others running, or at another rate (a diagnostic run's --rate), is not the full
-    workload, and is never used."""
+    workload, and a run that processed no frame measured nothing: neither is ever used."""
     newest, results = {}, Path(results)
     for path in sorted((results / target).glob("*.json")):
         with open(path) as f:
@@ -65,6 +65,8 @@ def board_inputs(target, results=RESULTS, pipelines=PIPELINES):
         if set(r["load"]["background"]) | {r["pipeline"]} != set(pipelines):
             continue
         if r["rate_hz"] != pipelines[r["pipeline"]]:
+            continue
+        if not r["latency_s"].get("n"):     # no frame processed: the run measured nothing
             continue
         if r["pipeline"] not in newest or r["time_utc"] > newest[r["pipeline"]]["time_utc"]:
             newest[r["pipeline"]] = dict(r, _path=path.relative_to(results).as_posix())
