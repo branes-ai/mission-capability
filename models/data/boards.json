@@ -20,7 +20,7 @@
     "label": "Ventuno Q, NPU",
     "target": "ventuno-q-npu",
     "hardware_id": "arduino_ventuno_q",
-    "hardware": "Arduino Ventuno Q (Qualcomm QCS8300); detector on the Hexagon NPU (QNN HTP FP16), CPU stereo",
+    "hardware": "Arduino Ventuno Q (Qualcomm Dragonwing IQ8, QCS8275; its device tree names the qcs8300 family); detector on the Hexagon NPU (QNN HTP FP16), CPU stereo",
     "mass_range_kg": [0.04, 0.2],
     "placeholders": ["mass_range_kg: from the bare board (low) to the board with its fan, heatsink and enclosure share (high), not weighed", "power is board scope (the 20 V input), including the fan and regulators"]
   }

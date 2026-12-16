@@ -90,7 +90,7 @@ NVIDIA Jetson Orin Nano 8 GB (Super, 25 W mode), jetson_clocks; detector on Tens
 
 ### Ventuno Q, NPU
 
-Arduino Ventuno Q (Qualcomm QCS8300); detector on the Hexagon NPU (QNN HTP FP16), CPU stereo. Phase 2 target [`ventuno-q-npu`](results.md#ventuno-q-npu).
+Arduino Ventuno Q (Qualcomm Dragonwing IQ8, QCS8275; its device tree names the qcs8300 family); detector on the Hexagon NPU (QNN HTP FP16), CPU stereo. Phase 2 target [`ventuno-q-npu`](results.md#ventuno-q-npu).
 
 - **Power:** 13.43 W: idle 8.52 W, the stand-in pipelines 4.63 W, and the measured stages 0.27 W. **Latency:** 23.3 ms p99. **Mass:** 40–200 g, estimated 129 g ([estimate](board-mass.md)), not weighed.
 - **Measured stages,** on the CPU: IMU propagation (ESKF) 0.050 W, VIO (MSCKF) 0.217 W, tracking (MTT) 0.002 W. Not measured yet: detection, mapping, control.

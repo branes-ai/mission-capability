@@ -116,6 +116,13 @@ def stages(board, records):
     return got
 
 
+def estimated_mass(board, name, mass=None, est=None):
+    """The component estimate [kg] (board_mass.py) of a board not yet weighed, or None: once
+    weighed, mass_range_kg is a point and the weighing replaces the estimate."""
+    lo, hi = board["mass_range_kg"]
+    return bm.nominal_kg(name, mass, est) if lo < hi else None
+
+
 def boards(results=RESULTS, record=None, records=None):
     """Each board's ISR pipeline: baseline_w and latency_s from its Phase 2 results, the
     measured stages from the pipeline record, and power_w, their sum."""
@@ -125,7 +132,7 @@ def boards(results=RESULTS, record=None, records=None):
     est = bm.estimates(mass)
     for name, b in ms.load("boards").items():
         b = dict(b, **board_inputs(b["target"], results))
-        b["mass_nominal_kg"] = bm.nominal_kg(name, mass, est)
+        b["mass_nominal_kg"] = estimated_mass(b, name, mass, est)
         b["stages"] = stages(b, records)
         b["power_w"] = sum(b["baseline_w"].values()) + b["stages"]["power_w"]
         out[name] = b

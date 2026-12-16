@@ -25,7 +25,7 @@
     "placeholders": ["front_end_and_detection: the bench's heavier racing run on orin-nano-super-25w-gpu above idle (4.00 W), a stand-in for the ISR front end and detector; it also holds the racing estimator and MPC, so it overlaps the measured IMU stage slightly", "m_compute: the orin-nx-15w class value, not weighed", "latency_s: the bench's heavier inspection p99 on orin-nano-super-25w-gpu, without the camera-to-FC latency"]
   },
   "ventuno-q-isr": {
-    "description": "Arduino Ventuno Q (QCS8300 class), for the ISR mission: baseline plus the measured ISR stages from embodied-ai-workloads",
+    "description": "Arduino Ventuno Q (Dragonwing IQ8, QCS8275), for the ISR mission: baseline plus the measured ISR stages from embodied-ai-workloads",
     "hardware_id": "arduino_ventuno_q", "missions": ["isr"],
     "p_compute": 13.04, "m_compute": 0.04, "latency_s": 0.023,
     "baseline_w": {"idle": 8.41, "front_end_and_detection": 4.63},

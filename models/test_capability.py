@@ -134,6 +134,11 @@ class Stages(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, why):
                     cy.stages(self.BOARD, rs)
 
+    def test_a_weighed_board_shows_no_estimate(self):
+        self.assertIsNone(cy.estimated_mass({"mass_range_kg": [0.18, 0.18]}, "ventuno-q-npu"))
+        self.assertAlmostEqual(cy.estimated_mass({"mass_range_kg": [0.04, 0.2]}, "ventuno-q-npu"),
+                               cy.bm.nominal_kg("ventuno-q-npu"))
+
     def test_a_board_is_its_baseline_plus_its_measured_stages(self):
         rs = [record(b["hardware_id"], "cpu", "energy", True, [("imu", "eskf", 0.25), ("vio", "msckf", 0.5)])
               for b in ms.load("boards").values()]
@@ -151,7 +156,8 @@ class Stages(unittest.TestCase):
                 self.assertGreater(b["stages"]["power_w"], 0.0)
                 lo, hi = b["mass_range_kg"]
                 self.assertLessEqual(lo, hi)     # equal once the board is weighed
-                self.assertTrue(lo <= b["mass_nominal_kg"] <= hi, "the component estimate is outside the range")
+                if b["mass_nominal_kg"] is not None:
+                    self.assertTrue(lo <= b["mass_nominal_kg"] <= hi, "the component estimate is outside the range")
 
     def test_the_jetson_card_and_the_isr_mission_compose_the_same_power(self):
         """Both are idle + the stand-in front end + the record's stages, on the same runs."""
