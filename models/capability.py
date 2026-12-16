@@ -15,10 +15,24 @@ from a 250 g airframe to a 6 kg one. The latency is left unchanged, so the
 speed share is the cost of the board's mass, and the latency budget is
 reported apart.
 
-A board's power and latency are read from its Phase 2 results (data/boards.json
-says how). Its mass isn't weighed yet, so every metric is a band over the
-board's plausible mass range: a card shows the value at the high mass and at
-the low mass.
+A board runs the ISR pipeline, composed as the ISR mission composes it
+(models/data/compute.json's *-isr options):
+
+- the stages embodied-ai-workloads measures (IMU propagation, VIO and
+  multi-target tracking) come from its pipeline record
+  (data/pipelines/<record>.json, pipeline_records.py): their power above idle,
+  on the board's placement of least power that keeps every stage's rate;
+- the stages it doesn't measure yet (capture, the front end, detection,
+  mapping and control) come from the board's Phase 2 stand-in pipelines: the
+  racing run with the scouting and inspection pipelines in the background, as
+  its idle plus its power above idle. The stand-ins run their own estimator
+  and VIO too, so they overlap the measured stages slightly;
+- the latency is the inspection stand-in's p99 in the same full-load run.
+
+As embodied-ai-workloads measures more stages, the record's share grows and
+the stand-in's shrinks. A board's mass isn't weighed yet, so every metric is a
+band over the board's plausible mass range: a card shows the value at the high
+mass and at the low mass.
 
     python3 models/capability.py           # print the cards
     python3 models/capability.py --page    # rewrite docs/benchmarks/capability.md
@@ -29,6 +43,7 @@ import json
 from pathlib import Path
 
 import mission as ms
+import pipeline_records as pr
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "bench" / "results"
@@ -37,6 +52,8 @@ PAGE = ROOT / "docs" / "benchmarks" / "capability.md"
 # (bench/pipelines/<name>.py RATE_HZ).
 PIPELINES = {"racing": 60.0, "scout": 30.0, "inspection": 30.0}
 MAX_DROP = 0.01          # as bench/to_compute.py: above it, a pipeline doesn't keep its rate
+FRONT_END = "racing"     # its full-load run's power stands in for the stages the record lacks
+LATENCY = "inspection"   # the stand-in whose p99 is the card's latency
 METRICS = ("speed", "endurance", "distance")
 
 
@@ -51,9 +68,10 @@ def reference():
 
 
 def board_inputs(target, results=RESULTS, pipelines=PIPELINES):
-    """Power [W] and latency [s] of a target running all its pipelines at once, from the
-    newest result per pipeline whose run had all the others in the background, at its
-    mission rate, and the pipelines that don't keep their rate. A result with only some of
+    """The stand-in share of a target's ISR pipeline: the baseline power [W] (idle, and the
+    stand-in pipelines above it, from the racing run) and the latency [s] (the
+    inspection run's p99), from the newest result per pipeline whose run had all the
+    others in the background, at its mission rate. Both runs must keep their rate. A result with only some of
     the others running, or at another rate (a diagnostic run's --rate), is not the full
     workload, and a run that processed no frame measured nothing: neither is ever used."""
     newest, results = {}, Path(results)
@@ -74,24 +92,40 @@ def board_inputs(target, results=RESULTS, pipelines=PIPELINES):
     if missing:
         raise ValueError(f"{target}: no result with all {len(pipelines)} pipelines running for "
                          f"{', '.join(missing)}")
-    powers = [(r.get("power") or {}).get("run") for r in newest.values()]
-    if any(p is None for p in powers):
-        raise ValueError(f"{target}: a loaded result has no power reading")
-    kept = {p: r for p, r in newest.items() if (r["drop_fraction"] or 0) <= MAX_DROP}
-    if not kept:
-        raise ValueError(f"{target}: no pipeline keeps its rate under load")
+    for name in (FRONT_END, LATENCY):
+        if (newest[name]["drop_fraction"] or 0) > MAX_DROP:
+            raise ValueError(f"{target}: the {name} stand-in doesn't keep its rate under full load")
+    power = (newest[FRONT_END].get("power") or {})
+    if power.get("idle") is None or power.get("run") is None:
+        raise ValueError(f"{target}: the {FRONT_END} result under full load has no idle and run power")
+    idle = power["idle"]["mean_w"]
     return {
-        "power_w": max(p["mean_w"] for p in powers),
-        "latency_s": max(r["latency_s"]["p99"] for r in kept.values()),
-        "not_kept": sorted(set(newest) - set(kept)),
-        "sources": sorted(r["_path"] for r in newest.values()),
+        "baseline_w": {"idle": idle, "stand_ins": power["run"]["mean_w"] - idle},
+        "latency_s": newest[LATENCY]["latency_s"]["p99"],
+        "sources": sorted(newest[p]["_path"] for p in (FRONT_END, LATENCY)),
     }
 
 
-def boards(results=RESULTS):
+def stages(board, records):
+    """The measured stages of the pipeline record on the board's hardware (pipeline_records.
+    stage_power); a board whose stages have no power is refused."""
+    got = pr.stage_power(records, board["hardware_id"])
+    if got["power_w"] is None:
+        raise ValueError(f"{board['label']}: {got['reason']}")
+    return got
+
+
+def boards(results=RESULTS, record=None, records=None):
+    """Each board's ISR pipeline: baseline_w and latency_s from its Phase 2 results, the
+    measured stages from the pipeline record, and power_w, their sum."""
+    if records is None:
+        records = pr.load(record or reference()["pipeline_record"])
     out = {}
     for name, b in ms.load("boards").items():
-        out[name] = dict(b, **board_inputs(b["target"], results))
+        b = dict(b, **board_inputs(b["target"], results))
+        b["stages"] = stages(b, records)
+        b["power_w"] = sum(b["baseline_w"].values()) + b["stages"]["power_w"]
+        out[name] = b
     return out
 
 
@@ -130,6 +164,9 @@ def cards(results=RESULTS):
 
 # --- the page ---------------------------------------------------------------
 
+STAGE = {"imu": "IMU propagation", "vio": "VIO", "track": "tracking", "detect": "detection",
+         "map": "mapping", "control": "control"}
+PLACEMENT = {"cpu": "CPU", "device": "accelerator", "best_per_stage": "best unit per stage"}
 UNIT = {"speed": (1.0, "m/s", "%.1f"), "endurance": (1 / 60, "min", "%.1f"), "distance": (1e-3, "km", "%.1f")}
 
 
@@ -175,14 +212,22 @@ This page is generated by `python3 models/capability.py --page`; don't edit it b
 
 - **The share compute costs** is each metric's loss against the same airframe with no compute: power 0 and mass 0. The latency stays the board's, so the speed share is what the board's mass costs. Latency costs speed only above the latency budget, given on each card.
 - **The band:** no board is weighed yet, so each metric is a range over the board's plausible mass, from the high mass to the low mass (`models/data/boards.json`). Weighing a board narrows its band to a point.
-- **The boards run all three stand-in pipelines at once** (racing, scouting and inspection): the power is the highest mean power of the three loaded runs, and the latency the highest p99 of the pipelines that keep their rate.
+- **Every board runs the ISR pipeline,** composed as the [ISR mission](optimal-speed.md#the-isr-mission-with-measured-estimation-and-tracking-stages) composes it:
+  - **the measured stages** (IMU propagation, VIO and multi-target tracking) come from embodied-ai-workloads' pipeline record `{record}` (at [`{commit}`]({repo}/blob/{sha}/{path})): their power above idle, on the board's placement of least power that keeps every stage's rate;
+  - **the stages not measured yet** (capture, the front end, {not_measured}) are stood in for by the board's Phase 2 stand-in pipelines, all three running at once: the racing run's idle and its power above idle. The stand-ins run their own estimator and VIO, so they overlap the measured stages slightly;
+  - **the latency** is the inspection stand-in's p99 in the same full-load run. As embodied-ai-workloads measures more stages, the record's share of the power grows and the stand-in's shrinks.
 - **The reference airframes** span the drone family. Each board is scored on all four, so boards compare without picking a mission.
 """
 
 
 def page(ref, bs, cs):
     p = ref["profile"]
-    out = [HEAD.format(d=p["sensing_range_m"], R=p["turn_radius_m"], f=p["maneuver_fraction"])]
+    src = pr.source(ref["pipeline_record"])
+    nm = sorted({k for b in bs.values() for k in b["stages"]["not_measured"]},
+                key=lambda k: list(STAGE).index(k) if k in STAGE else len(STAGE))
+    out = [HEAD.format(d=p["sensing_range_m"], R=p["turn_radius_m"], f=p["maneuver_fraction"],
+                       record=ref["pipeline_record"], commit=src["commit"][:7], sha=src["commit"], repo=src["repository"],
+                       path=src["path"], not_measured=", ".join(STAGE.get(k, k) for k in nm))]
     afs = ref["airframes"]
     big = {a["class"]: a for a in afs}
 
@@ -228,11 +273,15 @@ def page(ref, bs, cs):
         lo, hi = board["mass_range_kg"]
         out.append(f"### {board['label']}\n")
         out.append(f"{board['hardware']}. Phase 2 target [`{board['target']}`](results.md#{board['target']}).\n")
-        out.append(f"- **Power:** {board['power_w']:.1f} W with all three pipelines running. **Latency:** "
-                   f"{1e3 * board['latency_s']:.1f} ms p99. **Mass:** {1e3 * lo:.0f}–{1e3 * hi:.0f} g, not weighed.")
-        if board["not_kept"]:
-            out.append(f"- **Doesn't keep its rate under load:** {', '.join(board['not_kept'])}; "
-                       f"its latency is left out of the card.")
+        st, bl = board["stages"], board["baseline_w"]
+        out.append(f"- **Power:** {board['power_w']:.2f} W: idle {bl['idle']:.2f} W, the stand-in pipelines "
+                   f"{bl['stand_ins']:.2f} W, and the measured stages {st['power_w']:.2f} W. "
+                   f"**Latency:** {1e3 * board['latency_s']:.1f} ms p99. **Mass:** {1e3 * lo:.0f}–{1e3 * hi:.0f} g, "
+                   f"not weighed.")
+        out.append(f"- **Measured stages,** on the {PLACEMENT.get(st['placement'], st['placement'])}: "
+                   + ", ".join(f"{STAGE.get(k, k)} ({st['workloads'][k].upper()}) {st['stage_power_w'][k]:.3f} W"
+                               for k in st["stages"])
+                   + f". Not measured yet: {', '.join(STAGE.get(k, k) for k in st['not_measured'])}.")
         out.append("")
         out.append("| Airframe | Speed [m/s] | Speed limit | Endurance [min] | Distance [km] | Latency budget |")
         out.append("|---|---|---|---|---|---|")
@@ -253,7 +302,9 @@ The inputs are placeholders, tracked in [#8](https://github.com/branes-ai/missio
 - **The masses are ranges, not weighings.** On the nano airframe they decide the result.
 - **The power scopes differ:** the Jetson's is the module (VDD_IN), the Ventuno's the whole board. The Jetson's numbers leave out its carrier.
 - **The latency stops at the end of the last stage.** It excludes exposure, readout and transport to the flight controller.
-- **The stand-in pipelines measure compute cost, not perception quality.**
+- **The stand-in pipelines measure compute cost, not perception quality,** and they stand in for the ISR front end, detection, mapping and control with a racing detector, a scouting map and an inspection controller.
+- **The idle is the full-load racing run's own.** The ISR mission's options in `models/data/compute.json` take embodied-ai-workloads' median idle instead, so a card's power can differ from the ISR mission's by about 0.1 W.
+- **The measured stages are composed from stand-alone runs** (the record's `method` is `composed`): they did not run at once, or alongside the stand-ins.
 - **The reference airframes and the profile are assumed.** The nano airframe's model endurance is above what such drones are specified for, and the heavy airframe's top speed comes from a fitted drag that is only trusted up to the range-optimal speed, so its speed is low.
 """)
     return "\n".join(out)

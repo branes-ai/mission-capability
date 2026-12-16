@@ -1,8 +1,9 @@
 {
-  "_doc": "The flight computers on the capability cards (models/capability.py). A board's power and latency come from its Phase 2 results (bench/results/<target>/), running all three stand-in pipelines at once: power is the highest mean rail power of the three loaded runs, latency the highest p99 of the loaded pipelines that keep their rate. A pipeline that drops more than 1% of its frames is listed as not kept. The boards aren't weighed yet, so mass is a plausible range [low, high] in kg, added over a flight-controller-only build; the cards show each metric over that range. Replace the range with the weighed mass (bench/data/mass/) when there is one.",
+  "_doc": "The flight computers on the capability cards (models/capability.py). Every board runs the ISR pipeline. Its measured stages (IMU, VIO, tracking) come from the pipeline record (reference.json's pipeline_record) on the board's hardware_id. The stages the record doesn't measure come from the board's Phase 2 results (bench/results/<target>/), with all three stand-in pipelines running at once: the racing run's idle and its power above idle stand in for capture, the front end and detection, and the inspection run's p99 is the latency. The boards aren't weighed yet, so mass is a plausible range [low, high] in kg, added over a flight-controller-only build; the cards show each metric over that range. Replace the range with the weighed mass (bench/data/mass/) when there is one.",
   "orin-nano-gpu": {
     "label": "Jetson Orin Nano, GPU",
     "target": "orin-nano-super-25w-gpu",
+    "hardware_id": "nvidia_jetson_orin_nano_8gb",
     "hardware": "NVIDIA Jetson Orin Nano 8 GB (Super, 25 W mode), default DVFS governor; detector on TensorRT FP16, VPI CUDA stereo",
     "mass_range_kg": [0.06, 0.25],
     "placeholders": ["mass_range_kg: from the module and a minimal carrier with a heatsink (low) to a developer-kit carrier with its fan (high), not weighed", "power is module scope (VDD_IN), excluding the carrier"]
@@ -10,13 +11,15 @@
   "orin-nano-gpu-maxclk": {
     "label": "Jetson Orin Nano, GPU, max clocks",
     "target": "orin-nano-super-25w-maxclk-gpu",
+    "hardware_id": "nvidia_jetson_orin_nano_8gb",
     "hardware": "NVIDIA Jetson Orin Nano 8 GB (Super, 25 W mode), jetson_clocks; detector on TensorRT FP16, VPI CUDA stereo",
     "mass_range_kg": [0.06, 0.25],
-    "placeholders": ["mass_range_kg: as the default-governor board", "power is module scope (VDD_IN), excluding the carrier"]
+    "placeholders": ["mass_range_kg: as the default-governor board", "the pipeline record's stages are the default-governor board's: embodied-ai-workloads records the nvpmodel mode and the CPU governor, not jetson_clocks, so its Jetson stages are reused here", "power is module scope (VDD_IN), excluding the carrier"]
   },
   "ventuno-q-npu": {
     "label": "Ventuno Q, NPU",
     "target": "ventuno-q-npu",
+    "hardware_id": "arduino_ventuno_q",
     "hardware": "Arduino Ventuno Q (Qualcomm QCS8300); detector on the Hexagon NPU (QNN HTP FP16), CPU stereo",
     "mass_range_kg": [0.04, 0.2],
     "placeholders": ["mass_range_kg: from the bare board (low) to the board with its fan, heatsink and enclosure share (high), not weighed", "power is board scope (the 20 V input), including the fan and regulators"]
