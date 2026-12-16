@@ -151,6 +151,7 @@ class Stages(unittest.TestCase):
                 self.assertGreater(b["stages"]["power_w"], 0.0)
                 lo, hi = b["mass_range_kg"]
                 self.assertLessEqual(lo, hi)     # equal once the board is weighed
+                self.assertTrue(lo <= b["mass_nominal_kg"] <= hi, "the component estimate is outside the range")
 
     def test_the_jetson_card_and_the_isr_mission_compose_the_same_power(self):
         """Both are idle + the stand-in front end + the record's stages, on the same runs."""
