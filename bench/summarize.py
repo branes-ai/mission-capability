@@ -135,7 +135,7 @@ def target_section(target, rows):
 
 PAGE_HEAD = """# Phase 2 results
 
-Every measurement the Phase 2 harness has recorded, one section per target. The [optimal-speed plan](optimal-speed.md#phase-2-results-first-two-targets) reads them, and the [benchmarking workflow](workflow.md) says how they were taken.
+Every measurement the Phase 2 harness has recorded, one section per target. What they mean for a drone, in speed, endurance and distance, is on the [capability cards](capability.md). The [optimal-speed plan](optimal-speed.md#phase-2-results-first-two-targets) reads them, and the [benchmarking workflow](workflow.md) says how they were taken.
 
 This page is generated from `bench/results/` by `python3 bench/summarize.py --page`; don't edit it by hand. The bench tests fail when it is out of date.
 
