@@ -12,8 +12,9 @@ import capability as cy
 import mission as ms
 
 
-def result(pipeline, background, p99, mean_w, drop=0.0, time="2026-11-10T00:00:00Z"):
+def result(pipeline, background, p99, mean_w, drop=0.0, time="2026-11-10T00:00:00Z", rate=None):
     return {"target": "t", "pipeline": pipeline, "load": {"background": background, "stress": 0},
+            "rate_hz": cy.PIPELINES[pipeline] if rate is None else rate,
             "time_utc": time, "drop_fraction": drop, "latency_s": {"p99": p99},
             "power": {"run": {"mean_w": mean_w}}}
 
@@ -60,6 +61,23 @@ class BoardInputs(unittest.TestCase):
         got = cy.board_inputs("t", d)
         self.assertEqual((got["power_w"], got["latency_s"]), (9.0, 0.03))
 
+    def test_a_run_at_another_rate_never_replaces_the_mission_rate(self):
+        slow = result("scout", ["racing", "inspection"], 0.001, 1.0, time="2026-12-01T00:00:00Z", rate=1.0)
+        d = self.write(full(r=(0.02, 9.0), s=(0.03, 8.0), i=(0.01, 7.0)) + [slow])
+        got = cy.board_inputs("t", d)
+        self.assertEqual((got["power_w"], got["latency_s"]), (9.0, 0.03))
+
+    def test_the_mission_rates_are_the_bench_pipelines(self):
+        for name, rate in cy.PIPELINES.items():
+            src = (cy.ROOT / "bench" / "pipelines" / f"{name}.py").read_text()
+            self.assertRegex(src, rf"(?m)^RATE_HZ = {rate}$")
+
+    def test_a_point_band_is_a_weighed_board(self):
+        board = {"power_w": 10.0, "latency_s": 0.03, "mass_range_kg": [0.1, 0.1]}
+        ref = cy.reference()
+        c = cy.card(board, ref["airframes"][0]["data"], ref["profile"])
+        self.assertEqual(c["low_mass"]["endurance"], c["high_mass"]["endurance"])
+
     def test_a_board_missing_a_pipeline_under_full_load_is_refused(self):
         d = self.write([result("racing", [], 0.01, 5.0), result("scout", ["racing"], 0.02, 6.0)]
                        + full(r=(0.02, 9.0), s=None, i=(0.01, 7.0)))
@@ -72,7 +90,7 @@ class BoardInputs(unittest.TestCase):
         for b in bs.values():
             self.assertTrue(b["sources"])
             lo, hi = b["mass_range_kg"]
-            self.assertLess(lo, hi)
+            self.assertLessEqual(lo, hi)     # equal once the board is weighed
 
 
 class Cards(unittest.TestCase):

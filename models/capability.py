@@ -33,7 +33,9 @@ import mission as ms
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "bench" / "results"
 PAGE = ROOT / "docs" / "benchmarks" / "capability.md"
-PIPELINES = ("racing", "scout", "inspection")   # the full concurrent workload of a card
+# The full concurrent workload of a card, at each pipeline's mission rate [Hz]
+# (bench/pipelines/<name>.py RATE_HZ).
+PIPELINES = {"racing": 60.0, "scout": 30.0, "inspection": 30.0}
 MAX_DROP = 0.01          # as bench/to_compute.py: above it, a pipeline doesn't keep its rate
 METRICS = ("speed", "endurance", "distance")
 
@@ -50,9 +52,10 @@ def reference():
 
 def board_inputs(target, results=RESULTS, pipelines=PIPELINES):
     """Power [W] and latency [s] of a target running all its pipelines at once, from the
-    newest result per pipeline whose run had all the others in the background, and the
-    pipelines that don't keep their rate. A result with only some of the others running
-    is not the full workload, and is never used."""
+    newest result per pipeline whose run had all the others in the background, at its
+    mission rate, and the pipelines that don't keep their rate. A result with only some of
+    the others running, or at another rate (a diagnostic run's --rate), is not the full
+    workload, and is never used."""
     newest, results = {}, Path(results)
     for path in sorted((results / target).glob("*.json")):
         with open(path) as f:
@@ -60,6 +63,8 @@ def board_inputs(target, results=RESULTS, pipelines=PIPELINES):
         if r.get("target") != target or r["pipeline"] not in pipelines:
             continue
         if set(r["load"]["background"]) | {r["pipeline"]} != set(pipelines):
+            continue
+        if r["rate_hz"] != pipelines[r["pipeline"]]:
             continue
         if r["pipeline"] not in newest or r["time_utc"] > newest[r["pipeline"]]["time_utc"]:
             newest[r["pipeline"]] = dict(r, _path=path.relative_to(results).as_posix())
