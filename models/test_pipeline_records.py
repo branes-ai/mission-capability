@@ -117,7 +117,9 @@ class IsrMission(unittest.TestCase):
     def test_the_compute_power_is_the_baseline_plus_the_measured_stages(self):
         c = self.computes["jetson-orin-nano-isr"]
         cap = ms.capability(self.af, c, self.isr)
-        stages = pr.stage_power(pr.load("isr_quadrotor"), JETSON)
+        stages = ms.measured_stages(c, self.isr)
+        module = pr.stage_power(pr.load("isr_quadrotor"), JETSON, "dvfs")
+        self.assertAlmostEqual(stages["module_power_w"], module["power_w"], places=12)
         self.assertAlmostEqual(cap["p_compute_w"], c["p_compute"] + stages["power_w"], places=9)
         self.assertEqual(cap["measured_stages"]["record"], stages["record"])
         base = ms.capability(self.af, c, self.isr, with_stages=False)
