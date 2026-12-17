@@ -104,6 +104,17 @@ class BoardInputs(unittest.TestCase):
         ref = cy.reference()
         c = cy.card(board, ref["airframes"][0]["data"], ref["profile"])
         self.assertEqual(c["low_mass"]["endurance"], c["high_mass"]["endurance"])
+        self.assertEqual(c["nominal"]["endurance"], c["low_mass"]["endurance"])
+
+    def test_a_weighed_board_computes_at_its_weighing(self):
+        self.assertEqual(cy.nominal_mass({"mass_range_kg": [0.18, 0.18], "mass_nominal_kg": None}), 0.18)
+        self.assertEqual(cy.nominal_mass({"mass_range_kg": [0.04, 0.2], "mass_nominal_kg": 0.12}), 0.12)
+
+    def test_a_board_neither_weighed_nor_estimated_is_refused(self):
+        board = {"label": "b", "power_w": 10.0, "latency_s": 0.03, "mass_range_kg": [0.04, 0.2]}
+        ref = cy.reference()
+        with self.assertRaisesRegex(ValueError, "neither weighed nor estimated"):
+            cy.card(board, ref["airframes"][0]["data"], ref["profile"])
 
     def test_a_board_missing_a_pipeline_under_full_load_is_refused(self):
         d = self.write([result("racing", [], 0.01, 5.0), result("scout", ["racing"], 0.02, 6.0)]
@@ -206,10 +217,38 @@ class Cards(unittest.TestCase):
                     self.assertLessEqual(c["low_mass"][k], c["no_compute"][k])
                     self.assertGreaterEqual(c["low_mass"]["share"][k], 0.0)
 
+    def test_the_cards_compute_at_the_estimated_mass(self):
+        for (b, cl), c in self.cards.items():
+            board = self.boards[b]
+            lo, hi = board["mass_range_kg"]
+            with self.subTest((b, cl)):
+                if lo == hi:        # weighed: the card computes at the weighing, with no estimate
+                    self.assertIsNone(board["mass_nominal_kg"])
+                    self.assertEqual(c["nominal"]["mass_kg"], lo)
+                else:
+                    self.assertIsNotNone(board["mass_nominal_kg"])
+                    self.assertEqual(c["nominal"]["mass_kg"], board["mass_nominal_kg"])
+                for k in cy.METRICS:
+                    self.assertLessEqual(c["high_mass"][k], c["nominal"][k])
+                    self.assertLessEqual(c["nominal"][k], c["low_mass"][k])
+
+    def test_the_page_leads_with_the_estimated_mass(self):
+        text = cy.page(self.ref, self.boards, self.cards)
+        for b, board in self.boards.items():
+            c = self.cards[(b, "isr")]
+            lo, hi = board["mass_range_kg"]
+            with self.subTest(b):
+                if lo == hi:
+                    self.assertIn(f"**Mass:** {1e3 * lo:.0f} g, weighed.", text)
+                else:
+                    self.assertIn(f"**{cy._nominal(c, 'endurance')}**, {cy._range(c, 'endurance')}", text)
+                    self.assertIn(f"**Mass:** {1e3 * board['mass_nominal_kg']:.0f} g estimated", text)
+
     def test_compute_costs_a_small_airframe_more_than_a_large_one(self):
         for b in self.boards:
-            shares = [self.cards[(b, a["class"])]["high_mass"]["share"]["endurance"] for a in self.ref["airframes"]]
-            self.assertEqual(shares, sorted(shares, reverse=True))
+            for end in ("nominal", "high_mass"):
+                shares = [self.cards[(b, a["class"])][end]["share"]["endurance"] for a in self.ref["airframes"]]
+                self.assertEqual(shares, sorted(shares, reverse=True))
 
     def test_the_cards_use_the_mission_model_unchanged(self):
         b, a = next(iter(self.boards.values())), self.ref["airframes"][2]

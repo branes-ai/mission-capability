@@ -424,7 +424,7 @@ From `python3 models/estimate.py --mission isr`:
 
 Combine Phase 1 and Phase 2 into a capability card for each (form factor, compute option). Each card shows the binding constraint and how much mission capability moves per watt, per gram, and per millisecond.
 
-The first cards are on the [capability cards page](capability.md) (#15). They score each measured board on four reference airframes, from 250 g to 6 kg, in speed, endurance and distance. Each metric is shown with the share the board costs against the same airframe with no compute, and as a band over the board's plausible mass until it is weighed. Every board runs the ISR pipeline as the ISR mission composes it: the stages embodied-ai-workloads measures from its pipeline record, and the Phase 2 stand-ins for the rest.
+The first cards are on the [capability cards page](capability.md) (#15). They score each measured board on four reference airframes, from 250 g to 6 kg, in speed, endurance and distance. Each metric is shown with the share the board costs against the same airframe with no compute, at the board's estimated mass ([board mass estimates](board-mass.md)), with the band over its plausible mass, until it is weighed. Every board runs the ISR pipeline as the ISR mission composes it: the stages embodied-ai-workloads measures from its pipeline record, and the Phase 2 stand-ins for the rest.
 
 This phase answers the core question quantitatively. For each form factor:
 - How much does moving from compute option X to Y change $v_{mission}$, range, and endurance?

@@ -212,7 +212,12 @@ def capability_boards_figure(t, data=None):
         for i, (b, color) in enumerate(zip(names, t["series"])):
             c = cs[(b, af["class"])]
             lo, hi = sorted((c["high_mass"][k] * scale, c["low_mass"][k] * scale))
-            ax.plot([lo, hi], [i, i], color=color, linewidth=9, solid_capstyle="round")
+            nom = c["nominal"][k] * scale
+            ax.plot([lo, hi], [i, i], color=color, linewidth=9, solid_capstyle="round", alpha=0.45)
+            ax.plot([nom], [i], marker="o", markersize=10, color=color,
+                    markeredgecolor=t["surface"], markeredgewidth=2)
+            ax.annotate(f"{nom:.1f}", (nom, i), xytext=(0, 11), textcoords="offset points",
+                        ha="center", va="bottom", fontsize=9, color=t["ink"])
             ax.annotate(f"{lo:.1f}–{hi:.1f}", (lo, i), xytext=(-9, 0), textcoords="offset points",
                         ha="right", va="center", fontsize=9, color=t["ink2"])
         base = cs[(names[0], af["class"])]["no_compute"][k] * scale
@@ -230,7 +235,7 @@ def capability_boards_figure(t, data=None):
     style(fig, axes, t)
     for ax in axes:
         ax.grid(False, axis="y")
-    fig.suptitle(f"{af['label']} reference airframe: each bar spans the board's plausible mass",
+    fig.suptitle(f"{af['label']} reference airframe: the dot is the board's estimated mass, the bar its plausible mass",
                  x=0.01, ha="left", fontsize=11, color=t["ink"])
     fig.tight_layout()
     return fig
@@ -248,7 +253,9 @@ def capability_share_figure(t, data=None):
             for i, a in enumerate(afs):
                 c = cs[(b, a["class"])]
                 lo, hi = sorted((100 * c["low_mass"]["share"][k], 100 * c["high_mass"]["share"][k]))
-                ax.plot([i + dx, i + dx], [lo, hi], color=color, linewidth=7, solid_capstyle="round",
+                ax.plot([i + dx, i + dx], [lo, hi], color=color, linewidth=7, solid_capstyle="round", alpha=0.45)
+                ax.plot([i + dx], [100 * c["nominal"]["share"][k]], marker="o", markersize=8, color=color,
+                        markeredgecolor=t["surface"], markeredgewidth=2, linestyle="none",
                         label=bs[b]["label"] if i == 0 else None)
         ax.set_xticks(range(len(afs)))
         ax.set_xticklabels([a["label"].replace(", ", "\n") for a in afs])
@@ -261,7 +268,7 @@ def capability_share_figure(t, data=None):
     style(fig, axes, t)
     for ax in axes:
         ax.grid(False, axis="x")
-    fig.suptitle("Each bar spans the board's plausible mass: the top is its high mass, the bottom its low mass",
+    fig.suptitle("The dot is the board's estimated mass; the bar spans its plausible mass, high mass at the top",
                  x=0.01, ha="left", fontsize=11, color=t["ink"])
     fig.tight_layout()
     return fig
