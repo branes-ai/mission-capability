@@ -220,19 +220,29 @@ class Cards(unittest.TestCase):
     def test_the_cards_compute_at_the_estimated_mass(self):
         for (b, cl), c in self.cards.items():
             board = self.boards[b]
+            lo, hi = board["mass_range_kg"]
             with self.subTest((b, cl)):
-                self.assertIsNotNone(board["mass_nominal_kg"])
-                self.assertEqual(c["nominal"]["mass_kg"], board["mass_nominal_kg"])
+                if lo == hi:        # weighed: the card computes at the weighing, with no estimate
+                    self.assertIsNone(board["mass_nominal_kg"])
+                    self.assertEqual(c["nominal"]["mass_kg"], lo)
+                else:
+                    self.assertIsNotNone(board["mass_nominal_kg"])
+                    self.assertEqual(c["nominal"]["mass_kg"], board["mass_nominal_kg"])
                 for k in cy.METRICS:
                     self.assertLessEqual(c["high_mass"][k], c["nominal"][k])
                     self.assertLessEqual(c["nominal"][k], c["low_mass"][k])
 
     def test_the_page_leads_with_the_estimated_mass(self):
         text = cy.page(self.ref, self.boards, self.cards)
-        b = next(iter(self.boards))
-        c = self.cards[(b, "isr")]
-        self.assertIn(f"**{cy._nominal(c, 'endurance')}**, {cy._range(c, 'endurance')}", text)
-        self.assertIn(f"**Mass:** {1e3 * self.boards[b]['mass_nominal_kg']:.0f} g estimated", text)
+        for b, board in self.boards.items():
+            c = self.cards[(b, "isr")]
+            lo, hi = board["mass_range_kg"]
+            with self.subTest(b):
+                if lo == hi:
+                    self.assertIn(f"**Mass:** {1e3 * lo:.0f} g, weighed.", text)
+                else:
+                    self.assertIn(f"**{cy._nominal(c, 'endurance')}**, {cy._range(c, 'endurance')}", text)
+                    self.assertIn(f"**Mass:** {1e3 * board['mass_nominal_kg']:.0f} g estimated", text)
 
     def test_compute_costs_a_small_airframe_more_than_a_large_one(self):
         for b in self.boards:

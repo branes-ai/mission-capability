@@ -111,7 +111,7 @@ Arduino Ventuno Q (Qualcomm Dragonwing IQ8, QCS8275; its device tree names the q
 ## Limits
 
 The inputs are placeholders, tracked in [#8](https://github.com/branes-ai/mission-capability/issues/8), and the cards in [#15](https://github.com/branes-ai/mission-capability/issues/15):
-- **The nominal masses are estimates, not weighings.** The [component estimate](board-mass.md) leaves out the connectors and passives: it is 1.7–1.8× below the boards that have been weighed, so the nominal values are optimistic: a weighed board will likely be heavier. On the nano airframe the mass decides the result.
+- **The nominal masses are estimates, not weighings.** The [component estimate](board-mass.md) leaves out the connectors and mechanical parts: it is 1.7–1.8× below the boards that have been weighed, so the nominal values are optimistic: a weighed board will likely be heavier. On the nano airframe the mass decides the result.
 - **The power scopes differ:** the Jetson's is the module (VDD_IN), the Ventuno's the whole board. The Jetson's numbers leave out its carrier.
 - **The latency stops at the end of the last stage.** It excludes exposure, readout and transport to the flight controller.
 - **The stand-in pipelines measure compute cost, not perception quality,** and they stand in for the ISR front end, detection, mapping and control with a racing detector, a scouting map and an inspection controller.
