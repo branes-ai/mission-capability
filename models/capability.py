@@ -45,6 +45,7 @@ import json
 from pathlib import Path
 
 import board_mass as bm
+import carrier_power as cp
 import mission as ms
 import pipeline_records as pr
 
@@ -139,18 +140,35 @@ def nominal_mass(board):
 
 def boards(results=RESULTS, record=None, records=None):
     """Each board's ISR pipeline: baseline_w and latency_s from its Phase 2 results, the
-    measured stages from the pipeline record, and power_w, their sum."""
+    measured stages from the pipeline record, and power_w, their sum, all at board scope:
+    a board with a carrier estimate keeps its module readings in module_baseline_w and
+    the stages' in their module_power_w."""
     if records is None:
         records = pr.load(record or reference()["pipeline_record"])
-    out, mass = {}, bm.load()
+    out, mass, scope = {}, bm.load(), cp.load()
     est = bm.estimates(mass)
     for name, b in ms.load("boards").items():
         b = dict(b, **board_inputs(b["target"], results))
         b["mass_nominal_kg"] = estimated_mass(b, name, mass, est)
         b["stages"] = stages(b, records)
+        if b.get("carrier"):    # a module reading, put at board scope (carrier_power.py)
+            c = cp.carrier(b["carrier"], scope)
+            b["module_baseline_w"] = b["baseline_w"]
+            b["baseline_w"] = cp.baseline(b["baseline_w"], c)
+            b["stages"] = cp.stages(b["stages"], c)
         b["power_w"] = sum(b["baseline_w"].values()) + b["stages"]["power_w"]
         out[name] = b
     return out
+
+
+def power_range(board, data=None):
+    """A board's power [W] at the board input at the low and high ends of its carrier estimate,
+    or None for a board whose sensor reads its board input."""
+    if not board.get("carrier"):
+        return None
+    c = cp.carrier(board["carrier"], data)
+    return tuple(sum(cp.baseline(board["module_baseline_w"], c, end).values())
+                 + cp.above_idle(board["stages"]["module_power_w"], c, end) for end in ("low", "high"))
 
 
 def metrics(airframe, power_w, mass_kg, latency_s, profile):
@@ -304,6 +322,19 @@ def page(ref, bs, cs):
                       f"but on the {sl} airframe " if lead else f"On the {sl} airframe ")
                    + "each board's band from its high to its low mass is wider than the spread between the boards, "
                    "so weighing the boards comes before ranking them.")
+    estimated = [(b, power_range(board)) for b, board in bs.items() if power_range(board)]
+    if estimated:
+        n = 4 if mass_decides(bs, cs, small["class"]) else 3
+        parts = []
+        for b, (lo, hi) in estimated:
+            within = [o["label"] for k, o in bs.items() if not o.get("carrier") and lo <= o["power_w"] <= hi]
+            parts.append(f"the {bs[b]['label']} is {lo:.1f}–{hi:.1f} W at the board input ({bs[b]['power_w']:.1f} W nominal)"
+                         + (f", a range that holds the {' and the '.join(within)}'s measured "
+                            + ", ".join(f"{o['power_w']:.1f} W" for o in bs.values() if o['label'] in within)
+                            if within else ""))
+        out.append(f"{n}. **The carrier is an unknown too.** Over the [carrier estimate](carrier-power.md)'s range, "
+                   + "; ".join(parts) + ". A meter on the board input, as well as the scale, comes before ranking "
+                   "the boards on power.")
     out.append("")
 
     out.append("## Figures\n")
@@ -333,8 +364,13 @@ def page(ref, bs, cs):
         out.append(f"### {board['label']}\n")
         out.append(f"{board['hardware']}. Phase 2 target [`{board['target']}`](results.md#{board['target']}).\n")
         st, bl = board["stages"], board["baseline_w"]
-        out.append(f"- **Power:** {board['power_w']:.2f} W: idle {bl['idle']:.2f} W, the stand-in pipelines "
-                   f"{bl['stand_ins']:.2f} W, and the measured stages {st['power_w']:.2f} W. "
+        carrier = (f", the carrier {bl['carrier']:.2f} W ([estimated](carrier-power.md))"
+                   if "carrier" in bl else "")
+        module = (f" The module reads {sum(board['module_baseline_w'].values()) + st['module_power_w']:.2f} W "
+                  f"(VDD_IN)." if "module_baseline_w" in board else "")
+        out.append(f"- **Power,** at the board input: {board['power_w']:.2f} W: idle {bl['idle']:.2f} W{carrier}, "
+                   f"the stand-in pipelines {bl['stand_ins']:.2f} W, and the measured stages {st['power_w']:.2f} W."
+                   f"{module} "
                    f"**Latency:** {1e3 * board['latency_s']:.1f} ms p99. "
                    + (f"**Mass:** {1e3 * lo:.0f} g, weighed." if lo == hi else
                       f"**Mass:** {1e3 * nominal_mass(board):.0f} g estimated ([estimate](board-mass.md)), "
@@ -360,7 +396,7 @@ def page(ref, bs, cs):
 
 The inputs are placeholders, tracked in [#8](https://github.com/branes-ai/mission-capability/issues/8), and the cards in [#15](https://github.com/branes-ai/mission-capability/issues/15):
 - **The nominal masses are estimates, not weighings.** The [component estimate](board-mass.md) leaves out the connectors and mechanical parts: it is 1.7–1.8× below the boards that have been weighed, so the nominal values are optimistic: a weighed board will likely be heavier. On the nano airframe the mass decides the result.
-- **The power scopes differ:** the Jetson's is the module (VDD_IN), the Ventuno's the whole board. The Jetson's numbers leave out its carrier.
+- **The Jetson's board power is an estimate.** Its sensor reads the module (VDD_IN), so the [carrier estimate](carrier-power.md) adds the converter's loss and the carrier's own parts; most of those are assumed. The Ventuno's sensor reads its board input.
 - **The latency stops at the end of the last stage.** It excludes exposure, readout and transport to the flight controller.
 - **The stand-in pipelines measure compute cost, not perception quality,** and they stand in for the ISR front end, detection, mapping and control with a racing detector, a scouting map and an inspection controller.
 - **The idle is the full-load racing run's own.** The ISR mission's options in `models/data/compute.json` take embodied-ai-workloads' median idle instead, so a card's power can differ from the ISR mission's by about 0.1 W.

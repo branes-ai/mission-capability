@@ -22,7 +22,8 @@ v_agility, v_track).
 
 A mission with a 'pipeline_record' adds the measured stages' power from
 embodied-ai-workloads' pipeline records (pipeline_records.py) to the compute
-option's baseline p_compute, for the option's 'hardware_id'. The mission is
+option's baseline p_compute, for the option's 'hardware_id', at board scope (an option
+with a 'carrier' estimate converts the record's module readings, carrier_power.py). The mission is
 infeasible on a board whose stages cannot keep their rates, or have no power
 reading.
 
@@ -33,6 +34,7 @@ compensation; see docs/benchmarks/optimal-speed.md, Phase 1 results.
 import json
 from pathlib import Path
 
+import carrier_power as cp
 import pen_and_paper as pp
 import pipeline_records as pr
 import power_curve as pc
@@ -68,7 +70,10 @@ def measured_stages(compute, mission):
     hw = compute.get("hardware_id")
     if hw is None:
         return {"power_w": None, "reason": "the compute option names no hardware_id"}
-    return pr.stage_power(pr.load(record), hw, compute.get("clocks"))
+    got = pr.stage_power(pr.load(record), hw, compute.get("clocks"))
+    # The record reads each board's own sensor; an option whose sensor reads the module
+    # puts the stages at board scope, as its baseline is (carrier_power.py).
+    return cp.stages(got, cp.carrier(compute["carrier"])) if compute.get("carrier") else got
 
 
 def capability(airframe, compute, mission, with_stages=True):

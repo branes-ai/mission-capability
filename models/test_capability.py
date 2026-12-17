@@ -170,7 +170,29 @@ class Stages(unittest.TestCase):
                      clocks=b.get("clocks")) for b in ms.load("boards").values()]
         for name, b in cy.boards(records=rs).items():
             with self.subTest(name):
-                self.assertAlmostEqual(b["power_w"], sum(b["baseline_w"].values()) + 0.75)
+                stages = 0.75 / cy.cp.carrier(b["carrier"])["efficiency"]["nominal"] if b.get("carrier") else 0.75
+                self.assertAlmostEqual(b["stages"]["power_w"], stages)
+                self.assertAlmostEqual(b["power_w"], sum(b["baseline_w"].values()) + stages)
+
+    def test_a_board_read_at_its_module_is_put_at_board_scope(self):
+        bs = cy.boards()
+        for name in ("orin-nano-gpu", "orin-nano-gpu-maxclk"):
+            with self.subTest(name):
+                b, c = bs[name], cy.cp.carrier(bs[name]["carrier"])
+                self.assertEqual(b["baseline_w"], cy.cp.baseline(b["module_baseline_w"], c))
+                self.assertAlmostEqual(b["stages"]["power_w"], b["stages"]["module_power_w"] / c["efficiency"]["nominal"])
+        self.assertNotIn("module_baseline_w", bs["ventuno-q-npu"])     # its sensor reads the board input
+
+    def test_the_carrier_range_brackets_the_nominal_power(self):
+        bs = cy.boards()
+        for name, b in bs.items():
+            with self.subTest(name):
+                got = cy.power_range(b)
+                if b.get("carrier"):
+                    self.assertLess(got[0], b["power_w"])
+                    self.assertLess(b["power_w"], got[1])
+                else:
+                    self.assertIsNone(got)
 
     def test_the_measured_boards_come_from_their_phase_2_results_and_the_record(self):
         bs = cy.boards()

@@ -386,7 +386,7 @@ The per-run tables, with per-stage timings, come from `python3 bench/summarize.p
 2. **An accelerator helps the pipelines that don't use it.** Moving the detector off the CPU frees cores for everything else: on the Ventuno, loaded scouting goes from 6.6 to 11.8 Hz and loaded inspection from 17.9 to 30 Hz, though neither touches the NPU.
 3. **Scouting needs a stereo engine, not a CPU.** CPU SGBM reaches 7 Hz on the Orin and 12 Hz on the Ventuno. VPI CUDA stereo brings the Orin to 30 Hz. The Ventuno's scouting number is a gap in the harness (no Qualcomm stereo backend), not a hardware limit.
 4. **DVFS is part of the target.** Under the default governor at 25 W, the Orin GPU sits at low clock at these loads: racing p99 is 13.5 ms against 7.0 ms pinned, and scouting misses 30 Hz alone (69 ms p99) but makes it under load, when the governor raises the clock. Pinning costs about 1.8 W at idle and 2 W under load. A target in `compute.json` must name its clock policy, as the target names here do.
-5. **The two boards' power numbers are not comparable yet.** The Jetson reads VDD_IN, the module input, which excludes the carrier board (5.3 W idle). The Ventuno's INA232 reads the 20 V board input, which includes the fan, the regulators and the peripherals (8.5 W idle). For the mission model, both need the same scope: the power the battery supplies to the whole compute stack, measured with an external logger at the pack.
+5. **The two boards' power numbers are not comparable yet.** The Jetson reads VDD_IN, the module input, which excludes the carrier board (5.3 W idle). The Ventuno's INA232 reads the 20 V board input, which includes the fan, the regulators and the peripherals (8.5 W idle). For the mission model, both need the same scope: the power the battery supplies to the whole compute stack, measured with an external logger at the pack. Until then, the mission model and the capability cards put the Jetson at board scope with an estimate of its converter's loss and its carrier's own parts ([carrier power estimates](carrier-power.md)).
 
 **Not yet in `compute.json`:** the masses aren't weighed (`bench/data/mass/TEMPLATE.json`), and the camera-to-flight-controller latency the harness doesn't see isn't measured (`--latency-extra-ms`). The pitfalls these runs found are recorded in [#8](https://github.com/branes-ai/mission-capability/issues/8).
 
@@ -410,7 +410,7 @@ From `python3 models/estimate.py --mission isr`:
 
 | Board | Compute power | Measured stages | Time on station | Stages cost | Per +1 W | Per +100 g |
 |---|---|---|---|---|---|---|
-| Jetson Orin Nano | 9.40 W | 0.12 W (CPU) | 41.9 min | 0.02 min | −0.14 min | −2.76 min |
+| Jetson Orin Nano | 11.98 W | 0.14 W (CPU) | 41.5 min | 0.02 min | −0.13 min | −2.71 min |
 | Ventuno Q | 13.31 W | 0.27 W (CPU) | 43.7 min | 0.04 min | −0.15 min | −2.94 min |
 | IQ-8275 EVK | — | no power reading | not scored | — | — | — |
 
@@ -418,7 +418,7 @@ From `python3 models/estimate.py --mission isr`:
 
 1. **Estimation and tracking are not where an ISR drone's compute energy goes.** They take 1–2% of the compute power, and about 0.05% of the time on station.
 2. **The rest of the compute power costs little either.** At 300 W of flight power, a watt of compute costs about 0.15 min. The board's mass costs about 20 times as much per 100 g. The Ventuno's lead comes from its placeholder mass, not its power.
-3. **These are placeholders until the boards are weighed.** That needs the scale of the bench's mass records, and the same power scope on both boards (point 5 above: the Jetson's number is the module, the Ventuno's the whole board).
+3. **These are placeholders until the boards are weighed.** That needs the scale of the bench's mass records, and a meter on the Jetson's board input: its board-scope power is an estimate from its module reading (point 5 above, and the [carrier power estimates](carrier-power.md)).
 
 ### Phase 3: capability cards
 

@@ -1,0 +1,33 @@
+{
+  "_doc": "An estimate of what a board's carrier adds to its module's power reading (models/carrier_power.py), so every board is at board scope: the power the board's input draws, which is what a battery feeds. board = module / efficiency + loads, where the module reading (the Jetson's VDD_IN) is the converter's output and the loads are the carrier's own parts at the board input. Power above idle (the stand-ins, the measured stages) is divided by the efficiency only. Each value has a low, nominal and high end; the board power range takes the high efficiency with the low loads, and the low efficiency with the high loads. Values marked assumed in their basis are not measured or published; they are listed in mission-capability#8. Replace the estimate with a meter on the board input when there is one.",
+  "carriers": {
+    "p3768-devkit": {
+      "label": "Jetson Orin Nano developer kit carrier (P3768)",
+      "input": "the 19 V DC jack",
+      "module_reading": "INA3221 VDD_IN, the module's 5 V input",
+      "efficiency": {"low": 0.85, "nominal": 0.90, "high": 0.93,
+                     "basis": "the carrier's 9–20 V to 5 V converter for the module, assumed typical of a synchronous buck at 1–2 A; the check below agrees"},
+      "loads_w": [
+        {"name": "carrier base", "low": 0.10, "nominal": 0.18, "high": 0.40,
+         "basis": "the check below at the nominal efficiency (2.6 W − 2.18 W / 0.90): regulators, USB-C and glue logic, on a carrier with its PCIe and Wi-Fi removed"},
+        {"name": "NVMe SSD (Crucial P310 1 TB)", "low": 0.05, "nominal": 0.50, "high": 1.50,
+         "basis": "assumed: from its lowest APST state to active idle; no published figure found"},
+        {"name": "Wi-Fi (RTL8822CE), associated", "low": 0.10, "nominal": 0.30, "high": 0.60,
+         "basis": "assumed idle with power save; the module's datasheet gives 2.2 W at most, and about 1.0 W in continuous receive"},
+        {"name": "Ethernet (RTL8111), no link", "low": 0.05, "nominal": 0.10, "high": 0.30,
+         "basis": "assumed"},
+        {"name": "USB 2.0 and 3.0 hubs, and a mouse", "low": 0.10, "nominal": 0.20, "high": 0.40,
+         "basis": "assumed"},
+        {"name": "fan, at PWM 78/255", "low": 0.10, "nominal": 0.25, "high": 0.50,
+         "basis": "assumed: the kit's 5 V fan at about 30% duty"}
+      ],
+      "check": {"what": "a developer kit with its PCIe devices, Wi-Fi and NVMe removed, near idle, measured with a Joulescope at the carrier input against tegrastats' VDD_IN",
+                "input_w": 2.6, "module_w": 2.18,
+                "source": "https://forums.developer.nvidia.com/t/jetson-orin-nano-8gb-lowest-theoretical-operating-power-consumption/348662"},
+      "sources": [
+        "the module runs on 5 V and the carrier converts its 19 V input to it: the bench's Jetson reads VDD_IN at 5.01 V (INA3221 bus voltage, 2026-12-17); the carrier specification (SP-11324) gives a 9–20 V input",
+        "the peripherals are those of the bench's Jetson: lsblk, lspci, lsusb and the pwm-fan state, 2026-12-17"
+      ]
+    }
+  }
+}
