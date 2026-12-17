@@ -13,10 +13,13 @@ import power_curve as pc
 JETSON, VENTUNO, EVK = "nvidia_jetson_orin_nano_8gb", "arduino_ventuno_q", "qualcomm_iq8275_evk"
 
 
-def record(hw="hw", placement="cpu", by="energy", power=0.5, keeps=True):
-    return {"id": f"p/{hw}/composed/{placement}/{by}", "pipeline_id": "p", "hardware_id": hw,
-            "placement": placement, "picked_by": by, "power_w": power, "keeps_rates": keeps,
-            "stages": [{"key": "imu"}], "not_measured": ["detect"]}
+def record(hw="hw", placement="cpu", by="energy", power=0.5, keeps=True, clocks=None):
+    r = {"id": f"p/{hw}/composed/{placement}/{by}", "pipeline_id": "p", "hardware_id": hw,
+         "placement": placement, "picked_by": by, "power_w": power, "keeps_rates": keeps,
+         "stages": [{"key": "imu"}], "not_measured": ["detect"]}
+    if clocks is not None:
+        r["clocks"] = clocks
+    return r
 
 
 class Records(unittest.TestCase):
@@ -40,7 +43,7 @@ class Records(unittest.TestCase):
         for hw in (JETSON, VENTUNO):
             with self.subTest(hw):
                 got = pr.stage_power(self.records, hw)
-                kept = [r for r in self.records if r["hardware_id"] == hw
+                kept = [r for r in self.records if r["hardware_id"] == hw and r.get("clocks") != "fixed"
                         and r["picked_by"] == "energy" and r["keeps_rates"]]
                 self.assertEqual(got["power_w"], min(r["power_w"] for r in kept))
                 self.assertEqual(got["placement"], "cpu")   # no device placement keeps 200 Hz
@@ -63,6 +66,22 @@ class Records(unittest.TestCase):
         self.assertEqual((got["power_w"], got["placement"]), (0.4, "best_per_stage"))
         none = pr.stage_power([record(keeps=False)], "hw")
         self.assertEqual(none["reason"], "no placement keeps the measured stages' rates")
+
+    def test_a_board_uses_only_the_records_of_its_clock_setting(self):
+        recs = [record(power=0.5, clocks="dvfs"), record(power=0.3, clocks="fixed"),
+                record(power=0.4)]                         # no setting: the default scaling's
+        self.assertEqual(pr.stage_power(recs, "hw", "fixed")["power_w"], 0.3)
+        self.assertEqual(pr.stage_power(recs, "hw", "dvfs")["power_w"], 0.4)
+        self.assertEqual(pr.stage_power(recs, "hw")["power_w"], 0.4)
+
+    def test_a_board_at_fixed_clocks_without_fixed_records_is_named(self):
+        got = pr.stage_power([record(clocks="dvfs")], "hw", "fixed")
+        self.assertIsNone(got["power_w"])
+        self.assertEqual(got["reason"], "no pipeline record for hw at fixed clocks")
+
+    def test_an_unknown_clock_setting_is_refused(self):
+        with self.assertRaises(ValueError):
+            pr.stage_power([record()], "hw", "max")
 
     def test_a_record_of_another_pipeline_is_refused(self):
         bad = record()

@@ -14,7 +14,10 @@ detection). The stages' power is above idle, so the two add.
 For each board, the stages run on the placement of least power among those
 that keep every stage's rate (each p99 within its deadline, no executor busy
 more than 1000 ms a second): the records picked by energy, with keeps_rates
-true. The records' derived fields (power_w, keeps_rates) are computed by
+true. A board runs at one clock setting (embodied-ai-workloads' clocks: "fixed"
+under jetson_clocks, "dvfs" under the default scaling), and only the records of
+that setting are its own; a record that names no setting counts as the default
+scaling's, as embodied-ai-workloads counts it. The records' derived fields (power_w, keeps_rates) are computed by
 embodied-ai-schemas, so this module reads them rather than recomputing.
 """
 
@@ -40,8 +43,16 @@ def source(pipeline_id, data_dir=DATA):
         return json.load(f)
 
 
-def stage_power(records, hardware_id):
-    """The measured stages on one board: their least power at the mission rates.
+def same_clocks(record, clocks):
+    """Whether a record ran at the clock setting: "fixed" matches only fixed-clock records;
+    "dvfs" or None matches the rest, including records that name no setting."""
+    fixed = record.get("clocks") == "fixed"
+    return fixed if clocks == "fixed" else not fixed
+
+
+def stage_power(records, hardware_id, clocks=None):
+    """The measured stages on one board at its clock setting ("fixed", "dvfs" or None for the
+    default scaling): their least power at the mission rates.
 
     Returns a dict:
       power_w    the stages' power above idle [W], or None
@@ -52,11 +63,13 @@ def stage_power(records, hardware_id):
       workloads  each measured stage's workload, by key
       reason     why power_w is None, else None
     """
-    mine = [r for r in records if r["hardware_id"] == hardware_id]
+    if clocks not in (None, "fixed", "dvfs"):
+        raise ValueError(f"clocks {clocks!r}: not fixed or dvfs")
+    mine = [r for r in records if r["hardware_id"] == hardware_id and same_clocks(r, clocks)]
     out = {"power_w": None, "placement": None, "record": None, "stages": [], "not_measured": [],
            "stage_power_w": {}, "workloads": {}, "reason": None}
     if not mine:
-        out["reason"] = f"no pipeline record for {hardware_id}"
+        out["reason"] = f"no pipeline record for {hardware_id}" + (" at fixed clocks" if clocks == "fixed" else "")
         return out
     by_energy = [r for r in mine if r["picked_by"] == "energy"]
     kept = [r for r in by_energy if r["keeps_rates"]]
