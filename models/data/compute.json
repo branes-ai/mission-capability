@@ -1,5 +1,5 @@
 {
-  "_doc": "Compute options for the Phase 1 estimator: electrical power p_compute [W], mass added over a flight-controller-only build m_compute [kg], and end-to-end p99 latency of the mission's perception-to-actuation pipeline latency_s [s]. All values are ILLUSTRATIVE until Phase 2 measures them. latency_s = null means the option runs no onboard perception, so missions that need it are infeasible. An option with a hardware_id is a measured board: a mission with a pipeline_record adds the record's measured stages on that board (models/pipeline_records.py) to p_compute, which is then the baseline (idle plus the stages the record does not measure, itemized in baseline_w). missions limits the missions the estimator pairs the option with by default.",
+  "_doc": "Compute options for the Phase 1 estimator: electrical power p_compute [W], mass added over a flight-controller-only build m_compute [kg], and end-to-end p99 latency of the mission's perception-to-actuation pipeline latency_s [s]. All values are ILLUSTRATIVE until Phase 2 measures them. latency_s = null means the option runs no onboard perception, so missions that need it are infeasible. An option with a hardware_id is a measured board: a mission with a pipeline_record adds the record's measured stages on that board, at the option's clock setting if it names one (clocks, models/pipeline_records.py), to p_compute, which is then the baseline (idle plus the stages the record does not measure, itemized in baseline_w). missions limits the missions the estimator pairs the option with by default.",
   "fc-only": {
     "description": "Flight-controller MCU only (STM32H7 class), no companion computer",
     "p_compute": 0.5, "m_compute": 0.0, "latency_s": null
@@ -18,7 +18,7 @@
   },
   "jetson-orin-nano-isr": {
     "description": "NVIDIA Jetson Orin Nano 8 GB, for the ISR mission: baseline plus the measured ISR stages from embodied-ai-workloads",
-    "hardware_id": "nvidia_jetson_orin_nano_8gb", "missions": ["isr"],
+    "hardware_id": "nvidia_jetson_orin_nano_8gb", "clocks": "dvfs", "missions": ["isr"],
     "p_compute": 9.28, "m_compute": 0.12, "latency_s": 0.036,
     "baseline_w": {"idle": 5.28, "front_end_and_detection": 4.00},
     "source": "idle: the median idle of embodied-ai-workloads' Jetson results (INA3221 VDD_IN, module scope; the bench's orin-nano-super-25w idle agrees at 5.3 W). The ISR stages' power comes from models/data/pipelines/isr_quadrotor.json, on the same rail.",

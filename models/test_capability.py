@@ -34,13 +34,13 @@ def inputs(got):
     return (got["baseline_w"]["idle"], got["baseline_w"]["stand_ins"], got["latency_s"])
 
 
-def record(hw, placement, picked_by, keeps, stages, power_w=None):
+def record(hw, placement, picked_by, keeps, stages, power_w=None, clocks=None):
     """A PipelineResult with the fields pipeline_records.stage_power reads."""
     st = [{"key": k, "workload": wl, "power_w": w} for k, wl, w in stages]
     return {"id": f"p/{hw}/composed/{placement}/{picked_by}", "pipeline_id": "p", "hardware_id": hw,
             "placement": placement, "picked_by": picked_by, "keeps_rates": keeps,
             "power_w": sum(w for _, _, w in stages) if power_w is None else power_w,
-            "stages": st, "not_measured": ["detect", "map", "control"]}
+            "stages": st, "not_measured": ["detect", "map", "control"], "clocks": clocks}
 
 
 class BoardInputs(unittest.TestCase):
@@ -145,14 +145,29 @@ class Stages(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, why):
                     cy.stages(self.BOARD, rs)
 
+    def test_a_board_runs_the_stages_measured_at_its_clock_setting(self):
+        rs = [record("hw", "cpu", "energy", True, [("imu", "eskf", 0.2)], clocks="dvfs"),
+              record("hw", "cpu", "energy", True, [("imu", "eskf", 0.1)], clocks="fixed")]
+        self.assertAlmostEqual(cy.stages(dict(self.BOARD, clocks="fixed"), rs)["power_w"], 0.1)
+        self.assertAlmostEqual(cy.stages(dict(self.BOARD, clocks="dvfs"), rs)["power_w"], 0.2)
+        with self.assertRaisesRegex(ValueError, "at fixed clocks"):
+            cy.stages(dict(self.BOARD, clocks="fixed"), rs[:1])
+
+    def test_each_jetson_board_takes_the_record_of_its_clock_setting(self):
+        bs = cy.boards()
+        self.assertEqual(bs["orin-nano-gpu"]["stages"]["record"],
+                         "isr_quadrotor/nvidia_jetson_orin_nano_8gb/composed/cpu/energy")
+        self.assertEqual(bs["orin-nano-gpu-maxclk"]["stages"]["record"],
+                         "isr_quadrotor/nvidia_jetson_orin_nano_8gb/fixed-clocks/composed/cpu/energy")
+
     def test_a_weighed_board_shows_no_estimate(self):
         self.assertIsNone(cy.estimated_mass({"mass_range_kg": [0.18, 0.18]}, "ventuno-q-npu"))
         self.assertAlmostEqual(cy.estimated_mass({"mass_range_kg": [0.04, 0.2]}, "ventuno-q-npu"),
                                cy.bm.nominal_kg("ventuno-q-npu"))
 
     def test_a_board_is_its_baseline_plus_its_measured_stages(self):
-        rs = [record(b["hardware_id"], "cpu", "energy", True, [("imu", "eskf", 0.25), ("vio", "msckf", 0.5)])
-              for b in ms.load("boards").values()]
+        rs = [record(b["hardware_id"], "cpu", "energy", True, [("imu", "eskf", 0.25), ("vio", "msckf", 0.5)],
+                     clocks=b.get("clocks")) for b in ms.load("boards").values()]
         for name, b in cy.boards(records=rs).items():
             with self.subTest(name):
                 self.assertAlmostEqual(b["power_w"], sum(b["baseline_w"].values()) + 0.75)

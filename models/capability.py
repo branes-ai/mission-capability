@@ -111,8 +111,8 @@ def board_inputs(target, results=RESULTS, pipelines=PIPELINES):
 
 def stages(board, records):
     """The measured stages of the pipeline record on the board's hardware (pipeline_records.
-    stage_power); a board whose stages have no power is refused."""
-    got = pr.stage_power(records, board["hardware_id"])
+    stage_power), at the board's clock setting; a board whose stages have no power is refused."""
+    got = pr.stage_power(records, board["hardware_id"], board.get("clocks"))
     if got["power_w"] is None:
         raise ValueError(f"{board['label']}: {got['reason']}")
     return got

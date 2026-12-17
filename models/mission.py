@@ -68,7 +68,7 @@ def measured_stages(compute, mission):
     hw = compute.get("hardware_id")
     if hw is None:
         return {"power_w": None, "reason": "the compute option names no hardware_id"}
-    return pr.stage_power(pr.load(record), hw)
+    return pr.stage_power(pr.load(record), hw, compute.get("clocks"))
 
 
 def capability(airframe, compute, mission, with_stages=True):

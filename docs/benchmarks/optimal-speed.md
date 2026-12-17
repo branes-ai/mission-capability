@@ -410,7 +410,7 @@ From `python3 models/estimate.py --mission isr`:
 
 | Board | Compute power | Measured stages | Time on station | Stages cost | Per +1 W | Per +100 g |
 |---|---|---|---|---|---|---|
-| Jetson Orin Nano | 9.41 W | 0.13 W (CPU) | 41.9 min | 0.02 min | −0.14 min | −2.76 min |
+| Jetson Orin Nano | 9.40 W | 0.12 W (CPU) | 41.9 min | 0.02 min | −0.14 min | −2.76 min |
 | Ventuno Q | 13.31 W | 0.27 W (CPU) | 43.7 min | 0.04 min | −0.15 min | −2.94 min |
 | IQ-8275 EVK | — | no power reading | not scored | — | — | — |
 

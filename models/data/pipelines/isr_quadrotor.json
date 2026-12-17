@@ -1220,8 +1220,9 @@
   "timestamp": "2026-12-15T18:36:28Z"
  },
  {
+  "clocks": "dvfs",
   "compute_ms_per_s": {
-   "cpu": 126.21029148631126
+   "cpu": 127.10143029416959
   },
   "hardware_id": "nvidia_jetson_orin_nano_8gb",
   "id": "isr_quadrotor/nvidia_jetson_orin_nano_8gb/composed/cpu/latency",
@@ -1236,7 +1237,8 @@
   "picked_by": "latency",
   "pipeline_id": "isr_quadrotor",
   "placement": "cpu",
-  "power_w": 0.19412741992819021,
+  "power_mode": "25W",
+  "power_w": 0.19509640074619555,
   "reproducibility": {
    "repository": "https://github.com/branes-ai/embodied-ai-workloads",
    "script": "scripts/results_page.py"
@@ -1244,19 +1246,19 @@
   "stages": [
    {
     "backend": "cpu",
-    "compute_ms_per_s": 62.67189391772787,
+    "compute_ms_per_s": 62.70272941028424,
     "deadline_ms": 5.0,
-    "energy_per_update_mj": 0.134869265176244,
+    "energy_per_update_mj": 0.1288605692409181,
     "key": "imu",
     "latency": {
-     "max_ms": 4.441492,
-     "mean_ms": 0.31335946958863936,
-     "min_ms": 0.311951,
-     "p50_ms": 0.312719,
-     "p90_ms": 0.313615,
-     "p95_ms": 0.318031,
-     "p99_ms": 0.319279,
-     "std_ms": 0.02320029066785666
+     "max_ms": 0.570433,
+     "mean_ms": 0.3135136470514212,
+     "min_ms": 0.312128,
+     "p50_ms": 0.312929,
+     "p90_ms": 0.313857,
+     "p95_ms": 0.318785,
+     "p99_ms": 0.320353,
+     "std_ms": 0.0033751244328265456
     },
     "meets_deadline": true,
     "parameters": {
@@ -1265,29 +1267,29 @@
     "placement": "cpu",
     "power_scope": "module",
     "power_source": "ina3221",
-    "power_w": 0.026973853035248803,
+    "power_w": 0.02577211384818362,
     "rate_hz": 200.0,
     "result_ids": [
-     "eskf/nvidia_jetson_orin_nano_8gb/cpu/host/f32/landmarks=32/2026-12-13T17:57:59Z"
+     "eskf/nvidia_jetson_orin_nano_8gb/cpu/host/f32/landmarks=32/2026-12-17T15:28:33Z"
     ],
     "variant": "f32",
     "workload": "eskf"
    },
    {
     "backend": "cpu",
-    "compute_ms_per_s": 61.89038176980198,
+    "compute_ms_per_s": 62.75359516159383,
     "deadline_ms": 50.0,
-    "energy_per_update_mj": 8.306667781148606,
+    "energy_per_update_mj": 8.413564724960683,
     "key": "vio",
     "latency": {
-     "max_ms": 7.410716,
-     "mean_ms": 3.094519088490099,
-     "min_ms": 2.874786,
-     "p50_ms": 2.9568205,
-     "p90_ms": 3.511607,
-     "p95_ms": 3.600242,
-     "p99_ms": 3.8240983200000005,
-     "std_ms": 0.3338794057240858
+     "max_ms": 23.619333,
+     "mean_ms": 3.1376797580796914,
+     "min_ms": 2.896235,
+     "p50_ms": 2.970893,
+     "p90_ms": 3.6094635999999998,
+     "p95_ms": 3.708993,
+     "p99_ms": 4.06100484,
+     "std_ms": 0.5230928714941797
     },
     "meets_deadline": true,
     "parameters": {
@@ -1298,29 +1300,29 @@
     "placement": "cpu",
     "power_scope": "module",
     "power_source": "ina3221",
-    "power_w": 0.16613335562297213,
+    "power_w": 0.16827129449921363,
     "rate_hz": 20.0,
     "result_ids": [
-     "msckf/nvidia_jetson_orin_nano_8gb/cpu/host/f64/features=100/window=10/eliminate=schur/2026-12-15T01:37:53Z"
+     "msckf/nvidia_jetson_orin_nano_8gb/cpu/host/f64/features=100/window=10/eliminate=schur/2026-12-17T15:49:23Z"
     ],
     "variant": "f64",
     "workload": "msckf"
    },
    {
     "backend": "cpu",
-    "compute_ms_per_s": 1.648015798781421,
+    "compute_ms_per_s": 1.6451057222915155,
     "deadline_ms": 50.0,
-    "energy_per_update_mj": 0.051010563498464084,
+    "energy_per_update_mj": 0.05264961993991484,
     "key": "track",
     "latency": {
-     "max_ms": 0.113027,
-     "mean_ms": 0.08240078993907105,
-     "min_ms": 0.078946,
-     "p50_ms": 0.082242,
-     "p90_ms": 0.082882,
-     "p95_ms": 0.083107,
-     "p99_ms": 0.09069,
-     "std_ms": 0.001389319469758747
+     "max_ms": 0.420843,
+     "mean_ms": 0.08225528611457578,
+     "min_ms": 0.07885,
+     "p50_ms": 0.082082,
+     "p90_ms": 0.082786,
+     "p95_ms": 0.082979,
+     "p99_ms": 0.08829,
+     "std_ms": 0.002856331537809604
     },
     "meets_deadline": true,
     "parameters": {
@@ -1330,20 +1332,21 @@
     "placement": "cpu",
     "power_scope": "module",
     "power_source": "ina3221",
-    "power_w": 0.0010202112699692818,
+    "power_w": 0.0010529923987982967,
     "rate_hz": 20.0,
     "result_ids": [
-     "mtt/nvidia_jetson_orin_nano_8gb/cpu/host/f64/targets=32/batch=stacked/2026-12-15T19:26:35Z"
+     "mtt/nvidia_jetson_orin_nano_8gb/cpu/host/f64/targets=32/batch=stacked/2026-12-17T16:09:10Z"
     ],
     "variant": "f64",
     "workload": "mtt"
    }
   ],
-  "timestamp": "2026-12-15T19:26:35Z"
+  "timestamp": "2026-12-17T16:09:10Z"
  },
  {
+  "clocks": "dvfs",
   "compute_ms_per_s": {
-   "device": 2229.80850013382
+   "device": 2217.0305318931814
   },
   "hardware_id": "nvidia_jetson_orin_nano_8gb",
   "id": "isr_quadrotor/nvidia_jetson_orin_nano_8gb/composed/device/latency",
@@ -1358,7 +1361,8 @@
   "picked_by": "latency",
   "pipeline_id": "isr_quadrotor",
   "placement": "device",
-  "power_w": 1.3576646325599897,
+  "power_mode": "25W",
+  "power_w": 1.3475218666748212,
   "reproducibility": {
    "repository": "https://github.com/branes-ai/embodied-ai-workloads",
    "script": "scripts/results_page.py"
@@ -1366,19 +1370,19 @@
   "stages": [
    {
     "backend": "cuda",
-    "compute_ms_per_s": 1138.8268028457605,
+    "compute_ms_per_s": 1150.0453792984472,
     "deadline_ms": 5.0,
-    "energy_per_update_mj": 3.31003172471514,
+    "energy_per_update_mj": 3.3290360551820273,
     "key": "imu",
     "latency": {
-     "max_ms": 7.677121,
-     "mean_ms": 5.694134014228803,
-     "min_ms": 5.496028,
-     "p50_ms": 5.684319,
-     "p90_ms": 5.778957800000001,
-     "p95_ms": 5.8175954,
-     "p99_ms": 6.00012476,
-     "std_ms": 0.10018237355663491
+     "max_ms": 8.555719,
+     "mean_ms": 5.750226896492236,
+     "min_ms": 5.52476,
+     "p50_ms": 5.730074,
+     "p90_ms": 5.8223372,
+     "p95_ms": 5.8793125,
+     "p99_ms": 6.169233479999998,
+     "std_ms": 0.1726050332620528
     },
     "meets_deadline": false,
     "parameters": {
@@ -1387,29 +1391,29 @@
     "placement": "device",
     "power_scope": "module",
     "power_source": "ina3221",
-    "power_w": 0.662006344943028,
+    "power_w": 0.6658072110364054,
     "rate_hz": 200.0,
     "result_ids": [
-     "eskf/nvidia_jetson_orin_nano_8gb/cuda/device/f32/landmarks=32/2026-12-13T17:27:50Z"
+     "eskf/nvidia_jetson_orin_nano_8gb/cuda/device/f32/landmarks=32/2026-12-17T15:29:28Z"
     ],
     "variant": "f32",
     "workload": "eskf"
    },
    {
     "backend": "cuda",
-    "compute_ms_per_s": 778.3855222568092,
+    "compute_ms_per_s": 786.0076462745094,
     "deadline_ms": 50.0,
-    "energy_per_update_mj": 25.669033437021874,
+    "energy_per_update_mj": 26.012584115629185,
     "key": "vio",
     "latency": {
-     "max_ms": 40.922645,
-     "mean_ms": 38.91927611284046,
-     "min_ms": 38.370434,
-     "p50_ms": 38.830994,
-     "p90_ms": 39.3206026,
-     "p95_ms": 39.5256648,
-     "p99_ms": 40.12695168,
-     "std_ms": 0.3490614366204468
+     "max_ms": 47.127763,
+     "mean_ms": 39.30038231372547,
+     "min_ms": 38.471369,
+     "p50_ms": 39.154105,
+     "p90_ms": 39.634021600000004,
+     "p95_ms": 39.7787283,
+     "p99_ms": 44.6487213,
+     "std_ms": 0.9217380057683071
     },
     "meets_deadline": true,
     "parameters": {
@@ -1420,29 +1424,29 @@
     "placement": "device",
     "power_scope": "module",
     "power_source": "ina3221",
-    "power_w": 0.5133806687404375,
+    "power_w": 0.5202516823125838,
     "rate_hz": 20.0,
     "result_ids": [
-     "msckf/nvidia_jetson_orin_nano_8gb/cuda/device/f32/features=100/window=10/eliminate=qr/2026-12-15T01:31:38Z"
+     "msckf/nvidia_jetson_orin_nano_8gb/cuda/device/f32/features=100/window=10/eliminate=qr/2026-12-17T15:43:08Z"
     ],
     "variant": "f32",
     "workload": "msckf"
    },
    {
     "backend": "cuda",
-    "compute_ms_per_s": 312.5961750312504,
+    "compute_ms_per_s": 280.97750632022485,
     "deadline_ms": 50.0,
-    "energy_per_update_mj": 9.113880943826201,
+    "energy_per_update_mj": 8.073148666291608,
     "key": "track",
     "latency": {
-     "max_ms": 16.739321,
-     "mean_ms": 15.629808751562521,
-     "min_ms": 14.549471,
-     "p50_ms": 15.6749085,
-     "p90_ms": 15.8430506,
-     "p95_ms": 15.884302199999999,
-     "p99_ms": 15.98577268,
-     "std_ms": 0.22778259127185696
+     "max_ms": 14.579993,
+     "mean_ms": 14.048875316011243,
+     "min_ms": 13.122928,
+     "p50_ms": 14.074555,
+     "p90_ms": 14.1797731,
+     "p95_ms": 14.2093148,
+     "p99_ms": 14.28245956,
+     "std_ms": 0.15389825011070216
     },
     "meets_deadline": true,
     "parameters": {
@@ -1452,20 +1456,21 @@
     "placement": "device",
     "power_scope": "module",
     "power_source": "ina3221",
-    "power_w": 0.18227761887652402,
+    "power_w": 0.16146297332583218,
     "rate_hz": 20.0,
     "result_ids": [
-     "mtt/nvidia_jetson_orin_nano_8gb/cuda/device/f32/targets=32/batch=stacked/2026-12-15T19:28:33Z"
+     "mtt/nvidia_jetson_orin_nano_8gb/cuda/device/f32/targets=32/batch=stacked/2026-12-17T16:11:06Z"
     ],
     "variant": "f32",
     "workload": "mtt"
    }
   ],
-  "timestamp": "2026-12-15T19:28:33Z"
+  "timestamp": "2026-12-17T16:11:06Z"
  },
  {
+  "clocks": "dvfs",
   "compute_ms_per_s": {
-   "cpu": 210.82989331772814
+   "cpu": 213.18415075399588
   },
   "hardware_id": "nvidia_jetson_orin_nano_8gb",
   "id": "isr_quadrotor/nvidia_jetson_orin_nano_8gb/composed/cpu/energy",
@@ -1480,7 +1485,8 @@
   "picked_by": "energy",
   "pipeline_id": "isr_quadrotor",
   "placement": "cpu",
-  "power_w": 0.12887751262602248,
+  "power_mode": "25W",
+  "power_w": 0.1249551312966468,
   "reproducibility": {
    "repository": "https://github.com/branes-ai/embodied-ai-workloads",
    "script": "scripts/results_page.py"
@@ -1488,19 +1494,19 @@
   "stages": [
    {
     "backend": "cpu",
-    "compute_ms_per_s": 62.67189391772787,
+    "compute_ms_per_s": 62.70272941028424,
     "deadline_ms": 5.0,
-    "energy_per_update_mj": 0.134869265176244,
+    "energy_per_update_mj": 0.1288605692409181,
     "key": "imu",
     "latency": {
-     "max_ms": 4.441492,
-     "mean_ms": 0.31335946958863936,
-     "min_ms": 0.311951,
-     "p50_ms": 0.312719,
-     "p90_ms": 0.313615,
-     "p95_ms": 0.318031,
-     "p99_ms": 0.319279,
-     "std_ms": 0.02320029066785666
+     "max_ms": 0.570433,
+     "mean_ms": 0.3135136470514212,
+     "min_ms": 0.312128,
+     "p50_ms": 0.312929,
+     "p90_ms": 0.313857,
+     "p95_ms": 0.318785,
+     "p99_ms": 0.320353,
+     "std_ms": 0.0033751244328265456
     },
     "meets_deadline": true,
     "parameters": {
@@ -1509,29 +1515,29 @@
     "placement": "cpu",
     "power_scope": "module",
     "power_source": "ina3221",
-    "power_w": 0.026973853035248803,
+    "power_w": 0.02577211384818362,
     "rate_hz": 200.0,
     "result_ids": [
-     "eskf/nvidia_jetson_orin_nano_8gb/cpu/host/f32/landmarks=32/2026-12-13T17:57:59Z"
+     "eskf/nvidia_jetson_orin_nano_8gb/cpu/host/f32/landmarks=32/2026-12-17T15:28:33Z"
     ],
     "variant": "f32",
     "workload": "eskf"
    },
    {
     "backend": "cpu",
-    "compute_ms_per_s": 146.43246635431925,
+    "compute_ms_per_s": 148.760154527881,
     "deadline_ms": 50.0,
-    "energy_per_update_mj": 5.046541003516464,
+    "energy_per_update_mj": 4.907501033444106,
     "key": "vio",
     "latency": {
-     "max_ms": 9.642726,
-     "mean_ms": 7.321623317715963,
-     "min_ms": 7.291959,
-     "p50_ms": 7.320151,
-     "p90_ms": 7.327703,
-     "p95_ms": 7.33094375,
-     "p99_ms": 7.349616,
-     "std_ms": 0.06396628240568993
+     "max_ms": 7.560865,
+     "mean_ms": 7.438007726394051,
+     "min_ms": 7.402269,
+     "p50_ms": 7.43699,
+     "p90_ms": 7.4566898,
+     "p95_ms": 7.4625525999999995,
+     "p99_ms": 7.474729239999999,
+     "std_ms": 0.014236651622402088
     },
     "meets_deadline": true,
     "parameters": {
@@ -1542,29 +1548,29 @@
     "placement": "cpu",
     "power_scope": "module",
     "power_source": "ina3221",
-    "power_w": 0.10093082007032927,
+    "power_w": 0.09815002066888212,
     "rate_hz": 20.0,
     "result_ids": [
-     "msckf/nvidia_jetson_orin_nano_8gb/cpu/host/f64/features=100/window=10/eliminate=schur/2026-12-15T01:36:50Z"
+     "msckf/nvidia_jetson_orin_nano_8gb/cpu/host/f64/features=100/window=10/eliminate=schur/2026-12-17T15:48:21Z"
     ],
     "variant": "f64",
     "workload": "msckf"
    },
    {
     "backend": "cpu",
-    "compute_ms_per_s": 1.7255330456810043,
+    "compute_ms_per_s": 1.7212668158306286,
     "deadline_ms": 50.0,
-    "energy_per_update_mj": 0.04864197602222033,
+    "energy_per_update_mj": 0.05164983897905279,
     "key": "track",
     "latency": {
-     "max_ms": 0.118243,
-     "mean_ms": 0.08627665228405021,
-     "min_ms": 0.082434,
-     "p50_ms": 0.086178,
-     "p90_ms": 0.086626,
-     "p95_ms": 0.086818,
-     "p99_ms": 0.094115,
-     "std_ms": 0.001344051412848392
+     "max_ms": 0.40686,
+     "mean_ms": 0.08606334079153143,
+     "min_ms": 0.08237,
+     "p50_ms": 0.086018,
+     "p90_ms": 0.086499,
+     "p95_ms": 0.086722,
+     "p99_ms": 0.091682,
+     "std_ms": 0.0019675769982246214
     },
     "meets_deadline": true,
     "parameters": {
@@ -1574,20 +1580,21 @@
     "placement": "cpu",
     "power_scope": "module",
     "power_source": "ina3221",
-    "power_w": 0.0009728395204444067,
+    "power_w": 0.0010329967795810557,
     "rate_hz": 20.0,
     "result_ids": [
-     "mtt/nvidia_jetson_orin_nano_8gb/cpu/host/f32/targets=32/batch=stacked/2026-12-15T19:27:57Z"
+     "mtt/nvidia_jetson_orin_nano_8gb/cpu/host/f32/targets=32/batch=stacked/2026-12-17T16:10:32Z"
     ],
     "variant": "f32",
     "workload": "mtt"
    }
   ],
-  "timestamp": "2026-12-15T19:27:57Z"
+  "timestamp": "2026-12-17T16:10:32Z"
  },
  {
+  "clocks": "dvfs",
   "compute_ms_per_s": {
-   "device": 3539.1519872311324
+   "device": 3526.7968330385593
   },
   "hardware_id": "nvidia_jetson_orin_nano_8gb",
   "id": "isr_quadrotor/nvidia_jetson_orin_nano_8gb/composed/device/energy",
@@ -1602,7 +1609,8 @@
   "picked_by": "energy",
   "pipeline_id": "isr_quadrotor",
   "placement": "device",
-  "power_w": 1.1599456205038807,
+  "power_mode": "25W",
+  "power_w": 1.0924711064739263,
   "reproducibility": {
    "repository": "https://github.com/branes-ai/embodied-ai-workloads",
    "script": "scripts/results_page.py"
@@ -1610,19 +1618,19 @@
   "stages": [
    {
     "backend": "cuda",
-    "compute_ms_per_s": 2153.3300678148557,
+    "compute_ms_per_s": 2164.771274675324,
     "deadline_ms": 5.0,
-    "energy_per_update_mj": 3.132015501843685,
+    "energy_per_update_mj": 3.076852276167602,
     "key": "imu",
     "latency": {
-     "max_ms": 11.843013,
-     "mean_ms": 10.766650339074278,
-     "min_ms": 9.999205,
-     "p50_ms": 10.772658,
-     "p90_ms": 11.0474022,
-     "p95_ms": 11.1162476,
-     "p99_ms": 11.21598532,
-     "std_ms": 0.23150678400869756
+     "max_ms": 14.499703,
+     "mean_ms": 10.82385637337662,
+     "min_ms": 10.059931,
+     "p50_ms": 10.800065,
+     "p90_ms": 11.0359174,
+     "p95_ms": 11.1156984,
+     "p99_ms": 12.405024129999996,
+     "std_ms": 0.36544189116149256
     },
     "meets_deadline": false,
     "parameters": {
@@ -1631,29 +1639,29 @@
     "placement": "device",
     "power_scope": "module",
     "power_source": "ina3221",
-    "power_w": 0.626403100368737,
+    "power_w": 0.6153704552335204,
     "rate_hz": 200.0,
     "result_ids": [
-     "eskf/nvidia_jetson_orin_nano_8gb/cuda/device/f64/landmarks=32/2026-12-13T17:29:43Z"
+     "eskf/nvidia_jetson_orin_nano_8gb/cuda/device/f64/landmarks=32/2026-12-17T15:31:21Z"
     ],
     "variant": "f64",
     "workload": "eskf"
    },
    {
     "backend": "cuda",
-    "compute_ms_per_s": 1073.2257443850262,
+    "compute_ms_per_s": 1081.0480520430106,
     "deadline_ms": 50.0,
-    "energy_per_update_mj": 17.56324506293098,
+    "energy_per_update_mj": 15.781883895728686,
     "key": "vio",
     "latency": {
-     "max_ms": 56.609341,
-     "mean_ms": 53.66128721925131,
-     "min_ms": 51.995614,
-     "p50_ms": 53.636086,
-     "p90_ms": 54.845844,
-     "p95_ms": 55.107222799999995,
-     "p99_ms": 55.315669379999996,
-     "std_ms": 0.8510411748084481
+     "max_ms": 59.663765,
+     "mean_ms": 54.05240260215053,
+     "min_ms": 52.069995,
+     "p50_ms": 54.025664,
+     "p90_ms": 54.7918125,
+     "p95_ms": 55.12243725,
+     "p99_ms": 55.72054010000001,
+     "std_ms": 0.7692683440911556
     },
     "meets_deadline": false,
     "parameters": {
@@ -1664,29 +1672,29 @@
     "placement": "device",
     "power_scope": "module",
     "power_source": "ina3221",
-    "power_w": 0.3512649012586196,
+    "power_w": 0.3156376779145737,
     "rate_hz": 20.0,
     "result_ids": [
-     "msckf/nvidia_jetson_orin_nano_8gb/cuda/device/f64/features=100/window=10/eliminate=schur/2026-12-15T01:41:26Z"
+     "msckf/nvidia_jetson_orin_nano_8gb/cuda/device/f64/features=100/window=10/eliminate=schur/2026-12-17T15:52:56Z"
     ],
     "variant": "f64",
     "workload": "msckf"
    },
    {
     "backend": "cuda",
-    "compute_ms_per_s": 312.5961750312504,
+    "compute_ms_per_s": 280.97750632022485,
     "deadline_ms": 50.0,
-    "energy_per_update_mj": 9.113880943826201,
+    "energy_per_update_mj": 8.073148666291608,
     "key": "track",
     "latency": {
-     "max_ms": 16.739321,
-     "mean_ms": 15.629808751562521,
-     "min_ms": 14.549471,
-     "p50_ms": 15.6749085,
-     "p90_ms": 15.8430506,
-     "p95_ms": 15.884302199999999,
-     "p99_ms": 15.98577268,
-     "std_ms": 0.22778259127185696
+     "max_ms": 14.579993,
+     "mean_ms": 14.048875316011243,
+     "min_ms": 13.122928,
+     "p50_ms": 14.074555,
+     "p90_ms": 14.1797731,
+     "p95_ms": 14.2093148,
+     "p99_ms": 14.28245956,
+     "std_ms": 0.15389825011070216
     },
     "meets_deadline": true,
     "parameters": {
@@ -1696,16 +1704,512 @@
     "placement": "device",
     "power_scope": "module",
     "power_source": "ina3221",
-    "power_w": 0.18227761887652402,
+    "power_w": 0.16146297332583218,
     "rate_hz": 20.0,
     "result_ids": [
-     "mtt/nvidia_jetson_orin_nano_8gb/cuda/device/f32/targets=32/batch=stacked/2026-12-15T19:28:33Z"
+     "mtt/nvidia_jetson_orin_nano_8gb/cuda/device/f32/targets=32/batch=stacked/2026-12-17T16:11:06Z"
     ],
     "variant": "f32",
     "workload": "mtt"
    }
   ],
-  "timestamp": "2026-12-15T19:28:33Z"
+  "timestamp": "2026-12-17T16:11:06Z"
+ },
+ {
+  "clocks": "fixed",
+  "compute_ms_per_s": {
+   "cpu": 122.28873710519636
+  },
+  "hardware_id": "nvidia_jetson_orin_nano_8gb",
+  "id": "isr_quadrotor/nvidia_jetson_orin_nano_8gb/fixed-clocks/composed/cpu/latency",
+  "keeps_rates": true,
+  "method": "composed",
+  "not_measured": [
+   "detect",
+   "map",
+   "control"
+  ],
+  "notes": "Composed from each stage's stand-alone runs (the stages did not run at once); energy per update is above idle, with its monitor's scope.",
+  "picked_by": "latency",
+  "pipeline_id": "isr_quadrotor",
+  "placement": "cpu",
+  "power_mode": "25W",
+  "power_w": 0.19219414598793075,
+  "reproducibility": {
+   "repository": "https://github.com/branes-ai/embodied-ai-workloads",
+   "script": "scripts/results_page.py"
+  },
+  "stages": [
+   {
+    "backend": "cpu",
+    "compute_ms_per_s": 62.704893948997764,
+    "deadline_ms": 5.0,
+    "energy_per_update_mj": 0.12242015566471884,
+    "key": "imu",
+    "latency": {
+     "max_ms": 0.345097,
+     "mean_ms": 0.3135244697449888,
+     "min_ms": 0.312229,
+     "p50_ms": 0.312838,
+     "p90_ms": 0.313669,
+     "p95_ms": 0.320518,
+     "p99_ms": 0.321926,
+     "std_ms": 0.002287555694577294
+    },
+    "meets_deadline": true,
+    "parameters": {
+     "landmarks": 32
+    },
+    "placement": "cpu",
+    "power_scope": "module",
+    "power_source": "ina3221",
+    "power_w": 0.024484031132943767,
+    "rate_hz": 200.0,
+    "result_ids": [
+     "eskf/nvidia_jetson_orin_nano_8gb/cpu/host/f32/landmarks=32/2026-12-17T16:21:37Z"
+    ],
+    "variant": "f32",
+    "workload": "eskf"
+   },
+   {
+    "backend": "cpu",
+    "compute_ms_per_s": 57.92500940631329,
+    "deadline_ms": 50.0,
+    "energy_per_update_mj": 8.337712974426417,
+    "key": "vio",
+    "latency": {
+     "max_ms": 8.545872,
+     "mean_ms": 2.896250470315665,
+     "min_ms": 2.724305,
+     "p50_ms": 2.788215,
+     "p90_ms": 3.2056806,
+     "p95_ms": 3.3191161999999994,
+     "p99_ms": 3.56524608,
+     "std_ms": 0.2995490212570823
+    },
+    "meets_deadline": true,
+    "parameters": {
+     "eliminate": "schur",
+     "features": 100,
+     "window": 10
+    },
+    "placement": "cpu",
+    "power_scope": "module",
+    "power_source": "ina3221",
+    "power_w": 0.16675425948852834,
+    "rate_hz": 20.0,
+    "result_ids": [
+     "msckf/nvidia_jetson_orin_nano_8gb/cpu/host/f64/features=100/window=10/eliminate=schur/2026-12-17T16:41:40Z"
+    ],
+    "variant": "f64",
+    "workload": "msckf"
+   },
+   {
+    "backend": "cpu",
+    "compute_ms_per_s": 1.658833749885298,
+    "deadline_ms": 50.0,
+    "energy_per_update_mj": 0.04779276832293247,
+    "key": "track",
+    "latency": {
+     "max_ms": 0.389197,
+     "mean_ms": 0.0829416874942649,
+     "min_ms": 0.078978,
+     "p50_ms": 0.082211,
+     "p90_ms": 0.082979,
+     "p95_ms": 0.086851,
+     "p99_ms": 0.103268,
+     "std_ms": 0.004360745555787357
+    },
+    "meets_deadline": true,
+    "parameters": {
+     "batch": "stacked",
+     "targets": 32
+    },
+    "placement": "cpu",
+    "power_scope": "module",
+    "power_source": "ina3221",
+    "power_w": 0.0009558553664586495,
+    "rate_hz": 20.0,
+    "result_ids": [
+     "mtt/nvidia_jetson_orin_nano_8gb/cpu/host/f64/targets=32/batch=stacked/2026-12-17T16:59:19Z"
+    ],
+    "variant": "f64",
+    "workload": "mtt"
+   }
+  ],
+  "timestamp": "2026-12-17T16:59:19Z"
+ },
+ {
+  "clocks": "fixed",
+  "compute_ms_per_s": {
+   "device": 1320.5845618434946
+  },
+  "hardware_id": "nvidia_jetson_orin_nano_8gb",
+  "id": "isr_quadrotor/nvidia_jetson_orin_nano_8gb/fixed-clocks/composed/device/latency",
+  "keeps_rates": false,
+  "method": "composed",
+  "not_measured": [
+   "detect",
+   "map",
+   "control"
+  ],
+  "notes": "Composed from each stage's stand-alone runs (the stages did not run at once); energy per update is above idle, with its monitor's scope.",
+  "picked_by": "latency",
+  "pipeline_id": "isr_quadrotor",
+  "placement": "device",
+  "power_mode": "25W",
+  "power_w": 0.9815877118506947,
+  "reproducibility": {
+   "repository": "https://github.com/branes-ai/embodied-ai-workloads",
+   "script": "scripts/results_page.py"
+  },
+  "stages": [
+   {
+    "backend": "cuda",
+    "compute_ms_per_s": 635.2693557319783,
+    "deadline_ms": 5.0,
+    "energy_per_update_mj": 2.290243238378819,
+    "key": "imu",
+    "latency": {
+     "max_ms": 3.806985,
+     "mean_ms": 3.1763467786598913,
+     "min_ms": 3.066323,
+     "p50_ms": 3.175748,
+     "p90_ms": 3.223019,
+     "p95_ms": 3.2353548,
+     "p99_ms": 3.25676336,
+     "std_ms": 0.03944790126296916
+    },
+    "meets_deadline": true,
+    "parameters": {
+     "landmarks": 32
+    },
+    "placement": "device",
+    "power_scope": "module",
+    "power_source": "ina3221",
+    "power_w": 0.45804864767576386,
+    "rate_hz": 200.0,
+    "result_ids": [
+     "eskf/nvidia_jetson_orin_nano_8gb/cuda/device/f32/landmarks=32/2026-12-17T16:22:27Z"
+    ],
+    "variant": "f32",
+    "workload": "eskf"
+   },
+   {
+    "backend": "cuda",
+    "compute_ms_per_s": 466.16635358139547,
+    "deadline_ms": 50.0,
+    "energy_per_update_mj": 19.330709309209414,
+    "key": "vio",
+    "latency": {
+     "max_ms": 26.263195,
+     "mean_ms": 23.308317679069773,
+     "min_ms": 22.692562,
+     "p50_ms": 23.282781,
+     "p90_ms": 23.6658892,
+     "p95_ms": 23.84398215,
+     "p99_ms": 24.462595659999998,
+     "std_ms": 0.34832065866278544
+    },
+    "meets_deadline": true,
+    "parameters": {
+     "eliminate": "schur",
+     "features": 100,
+     "window": 10
+    },
+    "placement": "device",
+    "power_scope": "module",
+    "power_source": "ina3221",
+    "power_w": 0.38661418618418825,
+    "rate_hz": 20.0,
+    "result_ids": [
+     "msckf/nvidia_jetson_orin_nano_8gb/cuda/device/f64/features=100/window=10/eliminate=schur/2026-12-17T16:45:10Z"
+    ],
+    "variant": "f64",
+    "workload": "msckf"
+   },
+   {
+    "backend": "cuda",
+    "compute_ms_per_s": 219.1488525301208,
+    "deadline_ms": 50.0,
+    "energy_per_update_mj": 6.84624389953713,
+    "key": "track",
+    "latency": {
+     "max_ms": 12.403312,
+     "mean_ms": 10.95744262650604,
+     "min_ms": 10.112697,
+     "p50_ms": 10.925912,
+     "p90_ms": 11.3165244,
+     "p95_ms": 11.5460422,
+     "p99_ms": 11.79789396,
+     "std_ms": 0.2960273835197515
+    },
+    "meets_deadline": true,
+    "parameters": {
+     "batch": "stacked",
+     "targets": 32
+    },
+    "placement": "device",
+    "power_scope": "module",
+    "power_source": "ina3221",
+    "power_w": 0.1369248779907426,
+    "rate_hz": 20.0,
+    "result_ids": [
+     "mtt/nvidia_jetson_orin_nano_8gb/cuda/device/f32/targets=32/batch=stacked/2026-12-17T17:01:12Z"
+    ],
+    "variant": "f32",
+    "workload": "mtt"
+   }
+  ],
+  "timestamp": "2026-12-17T17:01:12Z"
+ },
+ {
+  "clocks": "fixed",
+  "compute_ms_per_s": {
+   "cpu": 209.8849727474018
+  },
+  "hardware_id": "nvidia_jetson_orin_nano_8gb",
+  "id": "isr_quadrotor/nvidia_jetson_orin_nano_8gb/fixed-clocks/composed/cpu/energy",
+  "keeps_rates": true,
+  "method": "composed",
+  "not_measured": [
+   "detect",
+   "map",
+   "control"
+  ],
+  "notes": "Composed from each stage's stand-alone runs (the stages did not run at once); energy per update is above idle, with its monitor's scope.",
+  "picked_by": "energy",
+  "pipeline_id": "isr_quadrotor",
+  "placement": "cpu",
+  "power_mode": "25W",
+  "power_w": 0.11928397991933895,
+  "reproducibility": {
+   "repository": "https://github.com/branes-ai/embodied-ai-workloads",
+   "script": "scripts/results_page.py"
+  },
+  "stages": [
+   {
+    "backend": "cpu",
+    "compute_ms_per_s": 62.704893948997764,
+    "deadline_ms": 5.0,
+    "energy_per_update_mj": 0.12242015566471884,
+    "key": "imu",
+    "latency": {
+     "max_ms": 0.345097,
+     "mean_ms": 0.3135244697449888,
+     "min_ms": 0.312229,
+     "p50_ms": 0.312838,
+     "p90_ms": 0.313669,
+     "p95_ms": 0.320518,
+     "p99_ms": 0.321926,
+     "std_ms": 0.002287555694577294
+    },
+    "meets_deadline": true,
+    "parameters": {
+     "landmarks": 32
+    },
+    "placement": "cpu",
+    "power_scope": "module",
+    "power_source": "ina3221",
+    "power_w": 0.024484031132943767,
+    "rate_hz": 200.0,
+    "result_ids": [
+     "eskf/nvidia_jetson_orin_nano_8gb/cpu/host/f32/landmarks=32/2026-12-17T16:21:37Z"
+    ],
+    "variant": "f32",
+    "workload": "eskf"
+   },
+   {
+    "backend": "cpu",
+    "compute_ms_per_s": 145.4596475199999,
+    "deadline_ms": 50.0,
+    "energy_per_update_mj": 4.692498771401816,
+    "key": "vio",
+    "latency": {
+     "max_ms": 7.58637,
+     "mean_ms": 7.2729823759999945,
+     "min_ms": 7.237381,
+     "p50_ms": 7.272811,
+     "p90_ms": 7.2899082,
+     "p95_ms": 7.295561999999999,
+     "p99_ms": 7.31924438,
+     "std_ms": 0.01808427926371603
+    },
+    "meets_deadline": true,
+    "parameters": {
+     "eliminate": "schur",
+     "features": 100,
+     "window": 10
+    },
+    "placement": "cpu",
+    "power_scope": "module",
+    "power_source": "ina3221",
+    "power_w": 0.09384997542803632,
+    "rate_hz": 20.0,
+    "result_ids": [
+     "msckf/nvidia_jetson_orin_nano_8gb/cpu/host/f64/features=100/window=10/eliminate=schur/2026-12-17T16:40:39Z"
+    ],
+    "variant": "f64",
+    "workload": "msckf"
+   },
+   {
+    "backend": "cpu",
+    "compute_ms_per_s": 1.7204312784041575,
+    "deadline_ms": 50.0,
+    "energy_per_update_mj": 0.04749866791794288,
+    "key": "track",
+    "latency": {
+     "max_ms": 0.127428,
+     "mean_ms": 0.08602156392020788,
+     "min_ms": 0.082179,
+     "p50_ms": 0.085955,
+     "p90_ms": 0.086403,
+     "p95_ms": 0.086595,
+     "p99_ms": 0.093252,
+     "std_ms": 0.0012670880588440815
+    },
+    "meets_deadline": true,
+    "parameters": {
+     "batch": "stacked",
+     "targets": 32
+    },
+    "placement": "cpu",
+    "power_scope": "module",
+    "power_source": "ina3221",
+    "power_w": 0.0009499733583588577,
+    "rate_hz": 20.0,
+    "result_ids": [
+     "mtt/nvidia_jetson_orin_nano_8gb/cpu/host/f32/targets=32/batch=stacked/2026-12-17T17:00:40Z"
+    ],
+    "variant": "f32",
+    "workload": "mtt"
+   }
+  ],
+  "timestamp": "2026-12-17T17:00:40Z"
+ },
+ {
+  "clocks": "fixed",
+  "compute_ms_per_s": {
+   "device": 1320.5845618434946
+  },
+  "hardware_id": "nvidia_jetson_orin_nano_8gb",
+  "id": "isr_quadrotor/nvidia_jetson_orin_nano_8gb/fixed-clocks/composed/device/energy",
+  "keeps_rates": false,
+  "method": "composed",
+  "not_measured": [
+   "detect",
+   "map",
+   "control"
+  ],
+  "notes": "Composed from each stage's stand-alone runs (the stages did not run at once); energy per update is above idle, with its monitor's scope.",
+  "picked_by": "energy",
+  "pipeline_id": "isr_quadrotor",
+  "placement": "device",
+  "power_mode": "25W",
+  "power_w": 0.9815877118506947,
+  "reproducibility": {
+   "repository": "https://github.com/branes-ai/embodied-ai-workloads",
+   "script": "scripts/results_page.py"
+  },
+  "stages": [
+   {
+    "backend": "cuda",
+    "compute_ms_per_s": 635.2693557319783,
+    "deadline_ms": 5.0,
+    "energy_per_update_mj": 2.290243238378819,
+    "key": "imu",
+    "latency": {
+     "max_ms": 3.806985,
+     "mean_ms": 3.1763467786598913,
+     "min_ms": 3.066323,
+     "p50_ms": 3.175748,
+     "p90_ms": 3.223019,
+     "p95_ms": 3.2353548,
+     "p99_ms": 3.25676336,
+     "std_ms": 0.03944790126296916
+    },
+    "meets_deadline": true,
+    "parameters": {
+     "landmarks": 32
+    },
+    "placement": "device",
+    "power_scope": "module",
+    "power_source": "ina3221",
+    "power_w": 0.45804864767576386,
+    "rate_hz": 200.0,
+    "result_ids": [
+     "eskf/nvidia_jetson_orin_nano_8gb/cuda/device/f32/landmarks=32/2026-12-17T16:22:27Z"
+    ],
+    "variant": "f32",
+    "workload": "eskf"
+   },
+   {
+    "backend": "cuda",
+    "compute_ms_per_s": 466.16635358139547,
+    "deadline_ms": 50.0,
+    "energy_per_update_mj": 19.330709309209414,
+    "key": "vio",
+    "latency": {
+     "max_ms": 26.263195,
+     "mean_ms": 23.308317679069773,
+     "min_ms": 22.692562,
+     "p50_ms": 23.282781,
+     "p90_ms": 23.6658892,
+     "p95_ms": 23.84398215,
+     "p99_ms": 24.462595659999998,
+     "std_ms": 0.34832065866278544
+    },
+    "meets_deadline": true,
+    "parameters": {
+     "eliminate": "schur",
+     "features": 100,
+     "window": 10
+    },
+    "placement": "device",
+    "power_scope": "module",
+    "power_source": "ina3221",
+    "power_w": 0.38661418618418825,
+    "rate_hz": 20.0,
+    "result_ids": [
+     "msckf/nvidia_jetson_orin_nano_8gb/cuda/device/f64/features=100/window=10/eliminate=schur/2026-12-17T16:45:10Z"
+    ],
+    "variant": "f64",
+    "workload": "msckf"
+   },
+   {
+    "backend": "cuda",
+    "compute_ms_per_s": 219.1488525301208,
+    "deadline_ms": 50.0,
+    "energy_per_update_mj": 6.84624389953713,
+    "key": "track",
+    "latency": {
+     "max_ms": 12.403312,
+     "mean_ms": 10.95744262650604,
+     "min_ms": 10.112697,
+     "p50_ms": 10.925912,
+     "p90_ms": 11.3165244,
+     "p95_ms": 11.5460422,
+     "p99_ms": 11.79789396,
+     "std_ms": 0.2960273835197515
+    },
+    "meets_deadline": true,
+    "parameters": {
+     "batch": "stacked",
+     "targets": 32
+    },
+    "placement": "device",
+    "power_scope": "module",
+    "power_source": "ina3221",
+    "power_w": 0.1369248779907426,
+    "rate_hz": 20.0,
+    "result_ids": [
+     "mtt/nvidia_jetson_orin_nano_8gb/cuda/device/f32/targets=32/batch=stacked/2026-12-17T17:01:12Z"
+    ],
+    "variant": "f32",
+    "workload": "mtt"
+   }
+  ],
+  "timestamp": "2026-12-17T17:01:12Z"
  },
  {
   "compute_ms_per_s": {
