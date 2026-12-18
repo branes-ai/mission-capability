@@ -1,4 +1,4 @@
-"""Turn Phase 2 results and a weighed-mass record into a models/data/compute.json entry.
+"""Turn Phase 2 results and a datasheet-mass record into a models/data/compute.json entry.
 
     python3 bench/to_compute.py --target orin-nx-15w \\
         --mass bench/data/mass/orin-nx-15w.json bench/results/orin-nx-15w/*.json
@@ -46,11 +46,12 @@ def load_results(paths, target):
 
 
 def mass_kg(record):
-    """Sum of the weighed items [g] -> kg. Every item must be weighed, not taken from a datasheet."""
+    """Sum of the items [g] -> kg. Every item must name its source, the datasheet that publishes
+    its mass: the boards are built into their computers and won't be weighed."""
     items = record["items"]
-    unweighed = [i["item"] for i in items if not i.get("weighed")]
-    if unweighed:
-        raise ValueError("mass items not weighed: %s" % ", ".join(unweighed))
+    unsourced = [i["item"] for i in items if not str(i.get("source", "")).strip()]
+    if unsourced:
+        raise ValueError("mass items with no source: %s" % ", ".join(unsourced))
     return sum(i["grams"] for i in items) / 1000.0
 
 
@@ -92,7 +93,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("results", nargs="+")
     ap.add_argument("--target", required=True)
-    ap.add_argument("--mass", required=True, help="weighed-mass record (bench/data/mass/TEMPLATE.json)")
+    ap.add_argument("--mass", required=True, help="datasheet-mass record (bench/data/mass/TEMPLATE.json)")
     ap.add_argument("--latency-extra-ms", type=float, default=0.0)
     ap.add_argument("--power-csv", help="external logger CSV with a 'watts' column, trimmed to the run")
     ap.add_argument("--max-drop", type=float, default=0.01)

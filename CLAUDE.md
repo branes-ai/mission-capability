@@ -23,10 +23,10 @@ Benchmarks that map drone algorithms and flight-computer hardware to mission cap
   When a model changes, run the tests, rerun the three scripts, and update the plan's tables and figures to match.
 
   Placeholder inputs and modelling pitfalls are tracked in [#8](https://github.com/branes-ai/mission-capability/issues/8). Check it before trusting a new estimator result. When a change replaces a placeholder or adds one, update #8 in the same PR.
-- `bench/`: Phase 2 measurement harness (stand-in L1 pipelines, power sampling, results to `compute.json`). Results go in `bench/results/<target>/`, weighed masses in `bench/data/mass/`.
+- `bench/`: Phase 2 measurement harness (stand-in L1 pipelines, power sampling, results to `compute.json`). Results go in `bench/results/<target>/`, datasheet masses in `bench/data/mass/` (the boards are built into their computers and won't be weighed).
   - `python3 bench/make_detector.py`: generates the stand-in detector in `bench/assets/` (needs torch; the ONNX files are gitignored, copy them to targets)
   - `python3 bench/run.py --pipeline racing --target <name> --power jetson`: one measurement run
-  - `python3 bench/to_compute.py --target <name> --mass ... results...`: a `compute.json` entry from results and weighed mass
+  - `python3 bench/to_compute.py --target <name> --mass ... results...`: a `compute.json` entry from results and datasheet mass
   - `python3 bench/summarize.py bench/results/<target>...`: the markdown results table for the plan
   - `python3 bench/summarize.py --page`: regenerates `docs/benchmarks/results.md` from `bench/results/`; commit it with new results (a bench test fails when it is stale)
   - `python3 -m unittest discover -s bench`: harness tests

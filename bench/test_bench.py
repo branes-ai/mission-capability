@@ -122,8 +122,8 @@ def result(pipeline, p99, mean_w, drop=0.0, t="2026-11-10T00:00:00Z"):
             "power": {"run": {"mean_w": mean_w}}}
 
 
-MASS = {"items": [{"item": "module", "grams": 30.0, "weighed": True},
-                  {"item": "carrier", "grams": 50.0, "weighed": True}]}
+MASS = {"items": [{"item": "module", "grams": 30.0, "source": "module datasheet"},
+                  {"item": "carrier", "grams": 50.0, "source": "carrier datasheet"}]}
 
 
 class ToCompute(unittest.TestCase):
@@ -139,10 +139,11 @@ class ToCompute(unittest.TestCase):
         self.assertAlmostEqual(e["latency_s"], 0.065)
         self.assertEqual(e["p_compute"], 12.0)
 
-    def test_rejects_unweighed_mass(self):
-        mass = {"items": [{"item": "module", "grams": 30.0, "weighed": False}]}
-        with self.assertRaises(ValueError):
-            to_compute.entry("x", self.results(result("racing", 0.01, 9.0)), mass)
+    def test_rejects_a_mass_with_no_source(self):
+        for item in ({"item": "module", "grams": 30.0, "source": " "},
+                     {"item": "module", "grams": 30.0}):
+            with self.assertRaisesRegex(ValueError, "no source: module"):
+                to_compute.entry("x", self.results(result("racing", 0.01, 9.0)), {"items": [item]})
 
     def test_rejects_pipeline_that_does_not_keep_up(self):
         with self.assertRaises(ValueError):

@@ -314,7 +314,7 @@ The measurement harness is in `bench/`. The first two targets are measured (see 
 | `bench/make_detector.py` | Generates the racing pipeline's detector: a YOLOv8n-shaped network (2.6 M parameters, 0.87 GMACs at 320 px) with random weights |
 | `bench/run.py` | Runs one pipeline at mission rate, with other pipelines or CPU stress as concurrent load; records the latency distribution, per-stage timings, dropped frames, power and temperatures |
 | `bench/power.py` | Power sampling: Jetson INA3221 rails (Orin and the original Nano layouts), Intel RAPL, any sysfs power file, or an external logger's CSV |
-| `bench/to_compute.py` | Combines a target's results with a weighed-mass record (`bench/data/mass/`) into a `models/data/compute.json` entry |
+| `bench/to_compute.py` | Combines a target's results with a datasheet-mass record (`bench/data/mass/`) into a `models/data/compute.json` entry |
 
 **How the model uses the measurements.** Each mission names its pipeline in `missions.json`, and the mission model then uses that pipeline's measured latency and power. The option-wide `latency_s` and `p_compute` become the worst case over the pipelines.
 
@@ -340,7 +340,7 @@ Even on a desktop CPU under load, the scouting pipeline doesn't keep up at 30 Hz
 python3 bench/make_detector.py                         # on a machine with torch; copy bench/assets/ to the target
 python3 bench/run.py --pipeline racing --target orin-nx-15w --power jetson --soak 300 \
     --background scout --notes "15 W mode, stock heatsink, open air"
-cp bench/data/mass/TEMPLATE.json bench/data/mass/orin-nx-15w.json   # weigh every item
+cp bench/data/mass/TEMPLATE.json bench/data/mass/orin-nx-15w.json   # every item's datasheet mass and source
 python3 bench/to_compute.py --target orin-nx-15w --mass bench/data/mass/orin-nx-15w.json \
     --latency-extra-ms 15 bench/results/orin-nx-15w/*.json --write
 ```
@@ -388,7 +388,7 @@ The per-run tables, with per-stage timings, come from `python3 bench/summarize.p
 4. **DVFS is part of the target.** Under the default governor at 25 W, the Orin GPU sits at low clock at these loads: racing p99 is 13.5 ms against 7.0 ms pinned, and scouting misses 30 Hz alone (69 ms p99) but makes it under load, when the governor raises the clock. Pinning costs about 1.8 W at idle and 2 W under load. A target in `compute.json` must name its clock policy, as the target names here do.
 5. **The two boards' power numbers are not comparable yet.** The Jetson reads VDD_IN, the module input, which excludes the carrier board (5.3 W idle). The Ventuno's INA232 reads the 20 V board input, which includes the fan, the regulators and the peripherals (8.5 W idle). For the mission model, both need the same scope: the power the battery supplies to the whole compute stack, measured with an external logger at the pack. Until then, the mission model and the capability cards put the Jetson at board scope with an estimate of its converter's loss and its carrier's own parts ([carrier power estimates](carrier-power.md)).
 
-**Not yet in `compute.json`:** the masses aren't weighed (`bench/data/mass/TEMPLATE.json`), and the camera-to-flight-controller latency the harness doesn't see isn't measured (`--latency-extra-ms`). The pitfalls these runs found are recorded in [#8](https://github.com/branes-ai/mission-capability/issues/8).
+**Not yet in `compute.json`:** the masses don't come from datasheets yet (`bench/data/mass/TEMPLATE.json`), and the camera-to-flight-controller latency the harness doesn't see isn't measured (`--latency-extra-ms`). The pitfalls these runs found are recorded in [#8](https://github.com/branes-ai/mission-capability/issues/8).
 
 #### The ISR mission, with measured estimation and tracking stages
 
@@ -424,7 +424,7 @@ From `python3 models/estimate.py --mission isr`:
 
 Combine Phase 1 and Phase 2 into a capability card for each (form factor, compute option). Each card shows the binding constraint and how much mission capability moves per watt, per gram, and per millisecond.
 
-The first cards are on the [capability cards page](capability.md) (#15). They score each measured board on four reference airframes, from 250 g to 6 kg, in speed, endurance and distance. Each metric is shown with the share the board costs against the same airframe with no compute, at the board's estimated mass ([board mass estimates](board-mass.md)), with the band over its plausible mass, until it is weighed. Every board runs the ISR pipeline as the ISR mission composes it: the stages embodied-ai-workloads measures from its pipeline record, and the Phase 2 stand-ins for the rest.
+The first cards are on the [capability cards page](capability.md) (#15). They score each measured board on four reference airframes, from 250 g to 6 kg, in speed, endurance and distance. Each metric is shown with the share the board costs against the same airframe with no compute, at the board's estimated mass ([board mass estimates](board-mass.md)), with the band over its plausible mass, until its datasheet mass replaces it. Every board runs the ISR pipeline as the ISR mission composes it: the stages embodied-ai-workloads measures from its pipeline record, and the Phase 2 stand-ins for the rest.
 
 This phase answers the core question quantitatively. For each form factor:
 - How much does moving from compute option X to Y change $v_{mission}$, range, and endurance?
