@@ -65,7 +65,7 @@ The benchmark separates the **algorithm** from the **hardware** so that each can
 | Arithmetic intensity | operations per byte moved | tells you whether the algorithm is compute- or memory-bound on a given part |
 | Parallelism | available parallel work vs. critical-path depth | tells you whether the algorithm can use a GPU, DSP, or NPU, or stays serial on a CPU core |
 | Footprint | working-set and parameter memory | tells you whether it fits in cache, SRAM, or only in DRAM |
-| Precision | number format required for acceptable accuracy (fp64, fp32, fp16, bf16, int8, posits, fixed-point) | sets the hardware datapaths you can use and the energy per operation; the ISR's covariance filters need fp32, which rules out int8 NPUs for them ([measured](https://github.com/branes-ai/embodied-ai-workloads/blob/main/docs/getting-started/running.md#number-formats)) |
+| Precision | number format required for acceptable accuracy (fp64, fp32, fp16, bf16, int8, posits, fixed-point) | sets the hardware datapaths you can use and the energy per operation; the ISR's ESKF and MSCKF need fp32 (they fail in fp16 and bf16; tracking flies in fp16 with one filter per track), which rules out int8 NPUs for them ([measured](https://github.com/branes-ai/embodied-ai-workloads/blob/main/docs/getting-started/running.md#number-formats)) |
 | Rate | update rate needed by the mission (IMU, camera, control loop) | sets the deadline |
 
 **Hardware characteristics** (measured or estimated per algorithm):
