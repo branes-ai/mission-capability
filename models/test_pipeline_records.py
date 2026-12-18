@@ -33,11 +33,11 @@ class Records(unittest.TestCase):
         self.assertEqual(src["path"], "results/pipelines/isr_quadrotor.json")
         self.assertRegex(src["commit"], r"^[0-9a-f]{40}$")
 
-    def test_every_record_is_of_the_isr_pipeline_and_measures_imu_vio_and_tracking(self):
+    def test_every_record_is_of_the_isr_pipeline_and_measures_imu_vio_tracking_and_control(self):
         for r in self.records:
             self.assertEqual(r["pipeline_id"], "isr_quadrotor")
-            self.assertEqual([s["key"] for s in r["stages"]], ["imu", "vio", "track"])
-            self.assertEqual(r["not_measured"], ["detect", "map", "control"])
+            self.assertEqual([s["key"] for s in r["stages"]], ["imu", "vio", "track", "control"])
+            self.assertEqual(r["not_measured"], ["detect", "map"])
 
     def test_a_board_runs_its_stages_on_the_least_power_placement_that_keeps_the_rates(self):
         for hw in (JETSON, VENTUNO):
@@ -47,7 +47,7 @@ class Records(unittest.TestCase):
                         and r["picked_by"] == "energy" and r["keeps_rates"]]
                 self.assertEqual(got["power_w"], min(r["power_w"] for r in kept))
                 self.assertEqual(got["placement"], "cpu")   # no device placement keeps 200 Hz
-                self.assertEqual(got["stages"], ["imu", "vio", "track"])
+                self.assertEqual(got["stages"], ["imu", "vio", "track", "control"])
                 self.assertIsNone(got["reason"])
 
     def test_a_board_without_a_power_reading_has_no_stage_power(self):

@@ -199,7 +199,7 @@ class Stages(unittest.TestCase):
         for name, b in bs.items():
             with self.subTest(name):
                 self.assertEqual(len(b["sources"]), 2)
-                self.assertEqual(b["stages"]["stages"], ["imu", "vio", "track"])
+                self.assertEqual(b["stages"]["stages"], ["imu", "vio", "track", "control"])
                 self.assertEqual(b["stages"]["placement"], "cpu")    # the accelerator misses the rates
                 self.assertGreater(b["stages"]["power_w"], 0.0)
                 lo, hi = b["mass_range_kg"]

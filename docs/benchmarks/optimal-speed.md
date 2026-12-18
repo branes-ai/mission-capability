@@ -390,17 +390,18 @@ The per-run tables, with per-stage timings, come from `python3 bench/summarize.p
 
 **Not yet in `compute.json`:** the masses don't come from datasheets yet (`bench/data/mass/TEMPLATE.json`), and the camera-to-flight-controller latency the harness doesn't see isn't measured (`--latency-extra-ms`). The pitfalls these runs found are recorded in [#8](https://github.com/branes-ai/mission-capability/issues/8).
 
-#### The ISR mission, with measured estimation and tracking stages
+#### The ISR mission, with measured estimation, tracking and control stages
 
-[embodied-ai-workloads](https://github.com/branes-ai/embodied-ai-workloads) measures an ISR quadrotor's estimation and tracking stages on each board, at their loop rates:
+[embodied-ai-workloads](https://github.com/branes-ai/embodied-ai-workloads) measures an ISR quadrotor's estimation, tracking and control stages on each board, at their loop rates:
 - IMU propagation and update: an ESKF at 200 Hz;
 - VIO: an MSCKF at 20 Hz;
-- multi-target tracking: 32 tracks at 20 Hz.
+- multi-target tracking: 32 tracks at 20 Hz;
+- control: an MPC step, horizon 20, at 100 Hz.
 
 It publishes them as embodied-ai-schemas pipeline records. A copy is in [`models/data/pipelines/`](../../models/data/pipelines/README.md), with the commit it came from.
 
 The `isr` mission (`missions.json`) names that record. For each board, the model adds the stages' power above idle to the board's baseline:
-- **The stages' power** is from the placement of least power that keeps every stage's rate. On every board that is all three stages on the CPU, since no GPU placement keeps the IMU's 200 Hz.
+- **The stages' power** is from the placement of least power that keeps every stage's rate. On every board that is all four stages on the CPU, since no GPU placement keeps the IMU's 200 Hz.
 - **The baseline** (`p_compute`) is the measured idle, plus a stand-in for the stages the record doesn't measure: image capture, the front end and detection. The stand-in is the bench's heavier racing run above idle on the board's accelerator.
 - **The ISR options** (`*-isr` in `compute.json`) pair only with the `isr` mission, and the `isr` mission only with options that name a board. Their masses and latencies are placeholders.
 
@@ -410,13 +411,13 @@ From `python3 models/estimate.py --mission isr`:
 
 | Board | Compute power | Measured stages | Time on station | Stages cost | Per +1 W | Per +100 g |
 |---|---|---|---|---|---|---|
-| Jetson Orin Nano | 11.98 W | 0.14 W (CPU) | 41.5 min | 0.02 min | −0.13 min | −2.71 min |
-| Ventuno Q | 13.31 W | 0.27 W (CPU) | 43.7 min | 0.04 min | −0.15 min | −2.94 min |
+| Jetson Orin Nano | 11.99 W | 0.14 W (CPU) | 41.5 min | 0.02 min | −0.13 min | −2.71 min |
+| Ventuno Q | 13.32 W | 0.28 W (CPU) | 43.7 min | 0.04 min | −0.15 min | −2.94 min |
 | IQ-8275 EVK | — | no power reading | not scored | — | — | — |
 
 **What it says:**
 
-1. **Estimation and tracking are not where an ISR drone's compute energy goes.** They take 1–2% of the compute power, and about 0.05% of the time on station.
+1. **Estimation, tracking and control are not where an ISR drone's compute energy goes.** They take 1–2% of the compute power, and about 0.05% of the time on station.
 2. **The rest of the compute power costs little either.** At 300 W of flight power, a watt of compute costs about 0.15 min. The board's mass costs about 20 times as much per 100 g. The Ventuno's lead comes from its placeholder mass, not its power.
 3. **These are placeholders until the boards' masses come from their datasheets.** The boards are built into their computers and won't be weighed. The power needs a meter on the Jetson's board input: its board-scope power is an estimate from its module reading (point 5 above, and the [carrier power estimates](carrier-power.md)).
 
