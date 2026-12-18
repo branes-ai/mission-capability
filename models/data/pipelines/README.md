@@ -8,7 +8,7 @@ to the compute option's baseline.
 
 | File | What |
 |---|---|
-| `isr_quadrotor.json` | the ISR pipeline: IMU (ESKF, 200 Hz), VIO (MSCKF, 20 Hz) and multi-target tracking (20 Hz) measured; detection, mapping and control not yet |
+| `isr_quadrotor.json` | the ISR pipeline: IMU (ESKF, 200 Hz), VIO (MSCKF, 20 Hz), multi-target tracking (20 Hz) and control (the MPC step, horizon 20, 100 Hz) measured; detection and mapping not yet |
 | `isr_quadrotor.source.json` | the repository, path and commit the copy was taken from |
 
 To update a copy from embodied-ai-workloads' main: resolve the commit that last

@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/branes-ai/embodied-ai-workloads",
   "path": "results/pipelines/isr_quadrotor.json",
-  "commit": "b69dc92fbd139f583b87e8af63ed74c134d31940",
-  "schema": "embodied-ai-schemas 0.64.0 PipelineResult",
+  "commit": "9c191292b355697c4645249c79ae5e41aeca935f",
+  "schema": "embodied-ai-schemas 0.67.0 PipelineResult",
   "note": "A copy of the composed ISR pipeline placements, per machine. Update it with models/data/pipelines/README.md's command when embodied-ai-workloads publishes new results."
 }
