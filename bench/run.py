@@ -8,7 +8,7 @@
     python3 bench/run.py --pipeline racing --target ventuno-q --provider qnn   # Qualcomm NPU
 
 The result is written to bench/results/<target>/<pipeline>-<UTC time>.json
-(or --out). bench/to_compute.py turns results plus a weighed-mass record into
+(or --out). bench/to_compute.py turns results plus a datasheet-mass record into
 an entry for models/data/compute.json.
 
 Concurrent load, as the plan requires:

@@ -1,6 +1,6 @@
 # Benchmarking workflow
 
-How a compute target is measured for the mission model: preparing the target, running the stand-in pipelines at mission rate, and turning the results into the [results page](results.md), the [optimal-speed plan](optimal-speed.md#phase-2-results-first-two-targets) and, once the mass is weighed, a `models/data/compute.json` entry. The harness is in [`bench/`](../../bench/). This page follows the run of November 2026 on a Jetson Orin Nano Super and an Arduino Ventuno Q, with the commands as they were run.
+How a compute target is measured for the mission model: preparing the target, running the stand-in pipelines at mission rate, and turning the results into the [results page](results.md), the [optimal-speed plan](optimal-speed.md#phase-2-results-first-two-targets) and, once the mass comes from datasheets, a `models/data/compute.json` entry. The harness is in [`bench/`](../../bench/). This page follows the run of November 2026 on a Jetson Orin Nano Super and an Arduino Ventuno Q, with the commands as they were run.
 
 ## The flow
 
@@ -15,7 +15,7 @@ How a compute target is measured for the mission model: preparing the target, ru
                          ◄──rsync── bench/results/<target>/*.json
  summarize.py --page ──────────────────────────────────────────────────► docs/benchmarks/results.md
  findings, pitfalls ───────────────────────────────────────────────────► plan, issue #8
- weighed mass + latency outside the harness ─► to_compute.py --write ──► models/data/compute.json
+ datasheet mass + latency outside the harness ─► to_compute.py --write ► models/data/compute.json
 ```
 
 Each step below says what it does, the command, and what goes wrong if it's skipped.
@@ -235,7 +235,7 @@ The PR references the plan's issue (`Refs #4`). On merge, this site redeploys.
 
 A target enters `models/data/compute.json` once three things exist:
 
-1. **A weighed mass.** Copy [`bench/data/mass/TEMPLATE.json`](../../bench/data/mass/TEMPLATE.json) and weigh every item: the module, the carrier, the cooling and the cabling. `to_compute.py` refuses an item marked `"weighed": false`. Datasheet module masses leave out the carrier and the heatsink, and mass is the channel the model is most sensitive to.
+1. **A datasheet mass.** Copy [`bench/data/mass/TEMPLATE.json`](../../bench/data/mass/TEMPLATE.json) and give every item its mass and its source, the datasheet that publishes it: the module, the carrier, the cooling and the cabling. `to_compute.py` refuses an item with no source. The boards are built into their computers and won't be weighed, since that would mean taking the computers apart. A module's datasheet mass leaves out the carrier and the heatsink, so count every item: mass is the channel the model is most sensitive to.
 2. **The latency outside the harness:** exposure, readout, the ISP and transport to the flight controller, measured per camera and link.
 3. **Results that keep up.** A result that drops more than 1% of frames is rejected, because that pipeline doesn't run at mission rate on that target.
 
@@ -251,7 +251,7 @@ For each pipeline, it writes:
 
 The option-wide `latency_s` and `p_compute` become the worst case over the pipelines. Each mission in `missions.json` names its pipeline, and the model uses that pipeline's numbers. After `--write`, run the model tests and the three model scripts, and update the plan's estimate tables (see [`CLAUDE.md`](../../CLAUDE.md)).
 
-As of November 2026, no target has reached this step: the masses aren't weighed, and the latency outside the harness isn't measured.
+As of November 2026, no target has reached this step: the masses don't come from datasheets yet, and the latency outside the harness isn't measured.
 
 ## Pitfalls found on the first targets
 

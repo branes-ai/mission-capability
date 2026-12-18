@@ -1,14 +1,13 @@
 {
-  "_doc": "Weighed mass of a compute option, added over a flight-controller-only build. Copy to <target>.json and weigh every item on a scale (0.1 g resolution); don't copy datasheet masses. Set weighed: true once an item is on the scale. bench/to_compute.py refuses records with unweighed items.",
+  "_doc": "Mass of a compute option, added over a flight-controller-only build, from datasheets. The boards are built into their computers and won't be weighed. Copy to <target>.json and give every item its mass and its source: the datasheet (document, revision, page or URL) that publishes it. Count the carrier, cooling and cabling, not only the module. bench/to_compute.py refuses records with an item that has no source.",
   "description": "NVIDIA Jetson Orin NX 16 GB on <carrier>, with <cooling>",
-  "scale": "<scale model, resolution>",
   "date": "YYYY-MM-DD",
   "items": [
-    {"item": "module", "grams": 0.0, "weighed": false},
-    {"item": "carrier board", "grams": 0.0, "weighed": false},
-    {"item": "heatsink / fan / enclosure share", "grams": 0.0, "weighed": false},
-    {"item": "camera(s) and cables beyond the FC-only build", "grams": 0.0, "weighed": false},
-    {"item": "power regulator and wiring", "grams": 0.0, "weighed": false},
-    {"item": "mounting hardware", "grams": 0.0, "weighed": false}
+    {"item": "module", "grams": 0.0, "source": ""},
+    {"item": "carrier board", "grams": 0.0, "source": ""},
+    {"item": "heatsink / fan / enclosure share", "grams": 0.0, "source": ""},
+    {"item": "camera(s) and cables beyond the FC-only build", "grams": 0.0, "source": ""},
+    {"item": "power regulator and wiring", "grams": 0.0, "source": ""},
+    {"item": "mounting hardware", "grams": 0.0, "source": ""}
   ]
 }

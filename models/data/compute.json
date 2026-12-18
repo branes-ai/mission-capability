@@ -24,7 +24,7 @@
     "module_baseline_w": {"idle": 5.28, "front_end_and_detection": 4.00},
     "baseline_w": {"idle": 5.8667, "carrier": 1.53, "front_end_and_detection": 4.4444},
     "source": "module_baseline_w: idle is the median idle of embodied-ai-workloads' Jetson results (INA3221 VDD_IN, the module's 5 V input; the bench's orin-nano-super-25w idle agrees at 5.3 W). baseline_w is it at board scope, through the carrier estimate (carrier, models/carrier_power.py), as are the ISR stages from models/data/pipelines/isr_quadrotor.json, read on the same rail.",
-    "placeholders": ["front_end_and_detection: the bench's heavier racing run on orin-nano-super-25w-gpu above idle (4.00 W), a stand-in for the ISR front end and detector; it also holds the racing estimator and MPC, so it overlaps the measured IMU stage slightly", "m_compute: the orin-nx-15w class value, not weighed", "latency_s: the bench's heavier inspection p99 on orin-nano-super-25w-gpu, without the camera-to-FC latency"]
+    "placeholders": ["front_end_and_detection: the bench's heavier racing run on orin-nano-super-25w-gpu above idle (4.00 W), a stand-in for the ISR front end and detector; it also holds the racing estimator and MPC, so it overlaps the measured IMU stage slightly", "m_compute: the orin-nx-15w class value, not from datasheets yet", "latency_s: the bench's heavier inspection p99 on orin-nano-super-25w-gpu, without the camera-to-FC latency"]
   },
   "ventuno-q-isr": {
     "description": "Arduino Ventuno Q (Dragonwing IQ8, QCS8275), for the ISR mission: baseline plus the measured ISR stages from embodied-ai-workloads",
@@ -32,7 +32,7 @@
     "p_compute": 13.04, "m_compute": 0.04, "latency_s": 0.023,
     "baseline_w": {"idle": 8.41, "front_end_and_detection": 4.63},
     "source": "idle: the median idle of embodied-ai-workloads' Ventuno Q results (INA232, board scope; the bench's ventuno-q idle agrees at 8.4 to 8.7 W). The ISR stages' power comes from models/data/pipelines/isr_quadrotor.json, on the same monitor.",
-    "placeholders": ["front_end_and_detection: the bench's heavier racing run on ventuno-q-npu above idle (4.63 W), a stand-in for the ISR front end and detector; it overlaps the measured IMU stage slightly", "m_compute: the efficient-companion class value, not weighed", "latency_s: the bench's heavier inspection p99 on ventuno-q-npu, without the camera-to-FC latency"]
+    "placeholders": ["front_end_and_detection: the bench's heavier racing run on ventuno-q-npu above idle (4.63 W), a stand-in for the ISR front end and detector; it overlaps the measured IMU stage slightly", "m_compute: the efficient-companion class value, not from datasheets yet", "latency_s: the bench's heavier inspection p99 on ventuno-q-npu, without the camera-to-FC latency"]
   },
   "iq8275-evk-isr": {
     "description": "Qualcomm IQ-8275 EVK, for the ISR mission. Its ISR stages have no power reading (no monitor), so the mission is not scored on it",
@@ -40,6 +40,6 @@
     "p_compute": 13.04, "m_compute": 0.30, "latency_s": 0.023,
     "baseline_w": {"idle": 8.41, "front_end_and_detection": 4.63},
     "source": "none measured: the EVK has no power monitor.",
-    "placeholders": ["baseline_w: the Ventuno Q's, the nearest measured board (Adreno 623 on both)", "m_compute: a development kit, not weighed", "latency_s: the Ventuno Q's placeholder"]
+    "placeholders": ["baseline_w: the Ventuno Q's, the nearest measured board (Adreno 623 on both)", "m_compute: a development kit, not from datasheets yet", "latency_s: the Ventuno Q's placeholder"]
   }
 }

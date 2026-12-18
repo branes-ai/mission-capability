@@ -99,21 +99,21 @@ class BoardInputs(unittest.TestCase):
             src = (cy.ROOT / "bench" / "pipelines" / f"{name}.py").read_text()
             self.assertRegex(src, rf"(?m)^RATE_HZ = {rate}$")
 
-    def test_a_point_band_is_a_weighed_board(self):
+    def test_a_point_band_is_a_board_with_a_datasheet_mass(self):
         board = {"power_w": 10.0, "latency_s": 0.03, "mass_range_kg": [0.1, 0.1]}
         ref = cy.reference()
         c = cy.card(board, ref["airframes"][0]["data"], ref["profile"])
         self.assertEqual(c["low_mass"]["endurance"], c["high_mass"]["endurance"])
         self.assertEqual(c["nominal"]["endurance"], c["low_mass"]["endurance"])
 
-    def test_a_weighed_board_computes_at_its_weighing(self):
+    def test_a_board_with_a_datasheet_mass_computes_at_it(self):
         self.assertEqual(cy.nominal_mass({"mass_range_kg": [0.18, 0.18], "mass_nominal_kg": None}), 0.18)
         self.assertEqual(cy.nominal_mass({"mass_range_kg": [0.04, 0.2], "mass_nominal_kg": 0.12}), 0.12)
 
-    def test_a_board_neither_weighed_nor_estimated_is_refused(self):
+    def test_a_board_with_neither_a_datasheet_mass_nor_an_estimate_is_refused(self):
         board = {"label": "b", "power_w": 10.0, "latency_s": 0.03, "mass_range_kg": [0.04, 0.2]}
         ref = cy.reference()
-        with self.assertRaisesRegex(ValueError, "neither weighed nor estimated"):
+        with self.assertRaisesRegex(ValueError, "neither a datasheet mass nor an estimate"):
             cy.card(board, ref["airframes"][0]["data"], ref["profile"])
 
     def test_a_board_missing_a_pipeline_under_full_load_is_refused(self):
@@ -160,7 +160,7 @@ class Stages(unittest.TestCase):
         self.assertEqual(bs["orin-nano-gpu-maxclk"]["stages"]["record"],
                          "isr_quadrotor/nvidia_jetson_orin_nano_8gb/fixed-clocks/composed/cpu/energy")
 
-    def test_a_weighed_board_shows_no_estimate(self):
+    def test_a_board_with_a_datasheet_mass_shows_no_estimate(self):
         self.assertIsNone(cy.estimated_mass({"mass_range_kg": [0.18, 0.18]}, "ventuno-q-npu"))
         self.assertAlmostEqual(cy.estimated_mass({"mass_range_kg": [0.04, 0.2]}, "ventuno-q-npu"),
                                cy.bm.nominal_kg("ventuno-q-npu"))
@@ -259,7 +259,7 @@ class Cards(unittest.TestCase):
             board = self.boards[b]
             lo, hi = board["mass_range_kg"]
             with self.subTest((b, cl)):
-                if lo == hi:        # weighed: the card computes at the weighing, with no estimate
+                if lo == hi:        # a datasheet mass: the card computes at it, with no estimate
                     self.assertIsNone(board["mass_nominal_kg"])
                     self.assertEqual(c["nominal"]["mass_kg"], lo)
                 else:
@@ -276,7 +276,7 @@ class Cards(unittest.TestCase):
             lo, hi = board["mass_range_kg"]
             with self.subTest(b):
                 if lo == hi:
-                    self.assertIn(f"**Mass:** {1e3 * lo:.0f} g, weighed.", text)
+                    self.assertIn(f"**Mass:** {1e3 * lo:.0f} g, from the datasheets.", text)
                 else:
                     self.assertIn(f"**{cy._nominal(c, 'endurance')}**, {cy._range(c, 'endurance')}", text)
                     self.assertIn(f"**Mass:** {1e3 * board['mass_nominal_kg']:.0f} g estimated", text)
