@@ -140,9 +140,9 @@ class ToCompute(unittest.TestCase):
         self.assertEqual(e["p_compute"], 12.0)
 
     def test_rejects_a_mass_with_no_source(self):
-        for item in ({"item": "module", "grams": 30.0, "source": " "},
-                     {"item": "module", "grams": 30.0}):
-            with self.assertRaisesRegex(ValueError, "no source: module"):
+        missing = {"item": "module", "grams": 30.0}
+        for item in [missing] + [dict(missing, source=s) for s in (" ", None, True, 3)]:
+            with self.subTest(item=item), self.assertRaisesRegex(ValueError, "no source: module"):
                 to_compute.entry("x", self.results(result("racing", 0.01, 9.0)), {"items": [item]})
 
     def test_rejects_pipeline_that_does_not_keep_up(self):

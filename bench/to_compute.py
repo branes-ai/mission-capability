@@ -49,7 +49,8 @@ def mass_kg(record):
     """Sum of the items [g] -> kg. Every item must name its source, the datasheet that publishes
     its mass: the boards are built into their computers and won't be weighed."""
     items = record["items"]
-    unsourced = [i["item"] for i in items if not str(i.get("source", "")).strip()]
+    unsourced = [i["item"] for i in items
+                 if not isinstance(i.get("source"), str) or not i["source"].strip()]
     if unsourced:
         raise ValueError("mass items with no source: %s" % ", ".join(unsourced))
     return sum(i["grams"] for i in items) / 1000.0
