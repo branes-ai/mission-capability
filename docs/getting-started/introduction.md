@@ -39,7 +39,7 @@ python3 bench/summarize.py --page      # regenerate the results page
 The optimal-speed plan runs in phases (tracked in [#4](https://github.com/branes-ai/mission-capability/issues/4)):
 - **Phase 0, reproducing the paper:** done.
 - **Phase 1, adding compute to the model:** done.
-- **Phase 2, measuring the compute:** a Jetson Orin Nano Super and an Arduino Ventuno Q measured; masses still to be weighed.
+- **Phase 2, measuring the compute:** a Jetson Orin Nano Super and an Arduino Ventuno Q measured; masses still to come from datasheets.
 
 The results so far are in the [plan](../benchmarks/optimal-speed.md#phase-2-results-first-two-targets).
 

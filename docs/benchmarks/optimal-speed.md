@@ -297,14 +297,14 @@ For each target (STM32 F4/F7/H7 flight controllers, efficient companions such as
 For each, record:
 - **Latency:** the end-to-end distribution (p50/p99/max), under concurrent load.
 - **Power:** the average power and the power trace at mission rate.
-- **Mass:** weigh the module, carrier, cooling, and cabling. Don't take the datasheet's module mass.
+- **Mass:** the module, carrier, cooling, and cabling, from their datasheets, not the module's mass alone. The boards are built into their computers and won't be weighed: that would mean taking the computers apart.
 - **Perception quality:** sensing range or detection range at the operating point.
 
 **Deliverable:** measured ($\tau$, $P_c$, $m_c$, $d$) for each target, which replace the illustrative values above.
 
 #### Phase 2 harness
 
-The measurement harness is in `bench/`. The first two targets are measured (see [Phase 2 results](#phase-2-results-first-two-targets)); masses are not yet weighed.
+The measurement harness is in `bench/`. The first two targets are measured (see [Phase 2 results](#phase-2-results-first-two-targets)); their masses don't come from datasheets yet.
 
 **What is built:**
 
@@ -418,7 +418,7 @@ From `python3 models/estimate.py --mission isr`:
 
 1. **Estimation and tracking are not where an ISR drone's compute energy goes.** They take 1–2% of the compute power, and about 0.05% of the time on station.
 2. **The rest of the compute power costs little either.** At 300 W of flight power, a watt of compute costs about 0.15 min. The board's mass costs about 20 times as much per 100 g. The Ventuno's lead comes from its placeholder mass, not its power.
-3. **These are placeholders until the boards are weighed.** That needs the scale of the bench's mass records, and a meter on the Jetson's board input: its board-scope power is an estimate from its module reading (point 5 above, and the [carrier power estimates](carrier-power.md)).
+3. **These are placeholders until the boards' masses come from their datasheets.** The boards are built into their computers and won't be weighed. The power needs a meter on the Jetson's board input: its board-scope power is an estimate from its module reading (point 5 above, and the [carrier power estimates](carrier-power.md)).
 
 ### Phase 3: capability cards
 

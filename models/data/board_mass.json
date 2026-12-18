@@ -1,5 +1,5 @@
 {
-  "_doc": "A component estimate of each flight computer's mass (models/board_mass.py), until the boards are weighed. mass = PCBs + SoC + memory + other components (other_fraction of SoC and memory) + heat sink. A PCB is its area times its laminate (thickness x fr4) plus its copper (layers x copper_um x coverage x copper); a package is its envelope volume times package; a heat sink is its envelope volume times fill times aluminium, plus its fan. Densities in g/cm3. Every dimension marked assumed in 'placeholders' is not published; they are listed in mission-capability#8.",
+  "_doc": "A component estimate of each flight computer's mass (models/board_mass.py), until datasheet masses replace it: the boards are built into their computers and won't be weighed. mass = PCBs + SoC + memory + other components (other_fraction of SoC and memory) + heat sink. A PCB is its area times its laminate (thickness x fr4) plus its copper (layers x copper_um x coverage x copper); a package is its envelope volume times package; a heat sink is its envelope volume times fill times aluminium, plus its fan. Densities in g/cm3. Every dimension marked assumed in 'placeholders' is not published; they are listed in mission-capability#8.",
   "density_g_cm3": {"fr4": 1.85, "copper": 8.96, "aluminium": 2.70, "package": 2.0},
   "other_fraction": 0.15,
   "hardware": {
